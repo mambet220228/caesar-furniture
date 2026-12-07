@@ -18,7 +18,6 @@ import {
   ZoomIn,
 } from "lucide-react";
 import { Dialog } from "@/components/ui/Dialog";
-import { ProductCutout } from "@/components/ProductCutout";
 import { RoomFittingModal } from "@/components/RoomFittingModal";
 import { SizeGuide } from "@/components/SizeGuide";
 import { useCart, useFavorites, useRecent, useToast } from "@/components/providers";
@@ -71,11 +70,11 @@ function Lightbox({
           aria-label={zoom ? "Уменьшить изображение" : "Увеличить изображение"}
           className="block overflow-hidden rounded-2xl bg-lift"
         >
-          <ProductCutout
-            product={product}
-            variantId={variantId}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={product.images[index]}
             alt={product.imageAlts[index] ?? product.name}
-            className={`max-h-[86dvh] max-w-[94vw] object-contain p-6 transition-transform duration-300 ${
+            className={`max-h-[86dvh] max-w-[94vw] object-contain transition-transform duration-300 ${
               zoom ? "scale-[1.75] cursor-zoom-out" : "cursor-zoom-in"
             }`}
           />
@@ -199,13 +198,16 @@ export function ProductView({
                 aria-label={`Открыть фото ${i + 1} на весь экран`}
                 className="w-full shrink-0 snap-center"
               >
-                <ProductCutout
-                  product={product}
-                  variantId={selectedVariant.id}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={product.images[i]}
                   alt={product.imageAlts[i] ?? product.name}
                   loading={i === 0 ? "eager" : "lazy"}
                   fetchPriority={i === 0 ? "high" : "auto"}
-                  className="aspect-[4/5] w-full rounded-2xl border border-line/60 bg-gradient-to-b from-lift to-stone object-contain p-8"
+                  decoding="async"
+                  className={`aspect-[4/5] w-full rounded-2xl border border-line/60 bg-lift ${
+                    product.images[i].endsWith(".jpg") ? "object-cover" : "object-contain p-8"
+                  }`}
                 />
               </button>
             ))}
@@ -238,11 +240,13 @@ export function ProductView({
                     i === index ? "border-gold" : "border-transparent opacity-60 hover:opacity-100"
                   }`}
                 >
-                  <ProductCutout
-                    product={product}
-                    variantId={selectedVariant.id}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={product.images[i]}
                     alt=""
-                    className="aspect-[3/4] w-full object-contain p-2"
+                    className={`aspect-[3/4] w-full ${
+                      product.images[i].endsWith(".jpg") ? "object-cover" : "object-contain p-2"
+                    }`}
                   />
                 </button>
               ))}
@@ -255,12 +259,15 @@ export function ProductView({
               aria-label="Увеличить изображение"
               className="group/img relative block w-full overflow-hidden rounded-2xl border border-line/60 bg-gradient-to-b from-lift to-stone"
             >
-              <ProductCutout
-                product={product}
-                variantId={selectedVariant.id}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={product.images[index]}
                 alt={product.imageAlts[index] ?? product.name}
                 fetchPriority="high"
-                className="anim-rise aspect-[4/5] w-full object-contain p-10"
+                decoding="async"
+                className={`anim-rise aspect-[4/5] w-full ${
+                  product.images[index].endsWith(".jpg") ? "object-cover" : "object-contain p-10"
+                }`}
               />
               <span className="absolute bottom-3 right-3 grid h-10 w-10 place-items-center rounded-full bg-void/60 text-bone backdrop-blur transition group-hover/img:bg-gold group-hover/img:text-void">
                 <ZoomIn className="h-[18px] w-[18px]" aria-hidden />

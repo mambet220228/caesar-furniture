@@ -9,7 +9,6 @@ import { ArrowRight, Search, X } from "lucide-react";
 import { Dialog } from "@/components/ui/Dialog";
 import { searchProducts, categoryById, inStock, minProductPrice } from "@/lib/products";
 import { formatKopecks, plural } from "@/lib/money";
-import { ProductCutout } from "@/components/ProductCutout";
 
 const POPULAR = ["диван", "кресло", "дуб", "торшер", "керамика", "чёрный"];
 
@@ -107,10 +106,13 @@ export function SearchOverlay({
                     onClick={onClose}
                     className="flex items-center gap-4 p-3 transition hover:bg-lift"
                   >
-                    <ProductCutout
-                      product={p}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={p.images[0]}
                       alt={p.imageAlts[0] ?? p.name}
-                      className="h-14 w-11 rounded-lg bg-lift object-contain p-1"
+                      className={`h-14 w-11 rounded-lg bg-lift ${
+                        p.images[0].endsWith(".jpg") ? "object-cover" : "object-contain p-1"
+                      }`}
                     />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-medium text-bone">{p.name}</span>

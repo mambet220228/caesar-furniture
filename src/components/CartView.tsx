@@ -13,7 +13,6 @@ import {
 } from "@/lib/products";
 import { findPromo, validatePromo, FREE_SHIPPING_THRESHOLD, SHOP_DEMO_NOTE } from "@/lib/pricing";
 import { formatKopecks } from "@/lib/money";
-import { ProductCutout } from "@/components/ProductCutout";
 
 function PromoBlock() {
   const cart = useCart();
@@ -158,11 +157,13 @@ export function CartView() {
             return (
               <li key={key} className="card anim-rise flex gap-4 p-3 sm:p-4">
                 <Link href={`/product/${product.slug}`} className="shrink-0" tabIndex={-1}>
-                  <ProductCutout
-                    product={product}
-                    variantId={line.variantId}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={product.images[0]}
                     alt={product.imageAlts[0] ?? product.name}
-                    className="h-28 w-[5.25rem] rounded-xl bg-lift object-contain p-1.5 sm:h-32 sm:w-24"
+                    className={`h-28 w-[5.25rem] rounded-xl bg-lift sm:h-32 sm:w-24 ${
+                      product.images[0].endsWith(".jpg") ? "object-cover" : "object-contain p-1.5"
+                    }`}
                   />
                 </Link>
                 <div className="flex min-w-0 flex-1 flex-col">

@@ -6,7 +6,6 @@ import { Eye, Heart, ImagePlus } from "lucide-react";
 import { discountPercent, dimensionsLabel, inStock, priceForVariant, type Product } from "@/lib/products";
 import { formatKopecks } from "@/lib/money";
 import { useFavorites, useToast } from "@/components/providers";
-import { ProductCutout } from "@/components/ProductCutout";
 import { QuickView } from "@/components/QuickView";
 import { RoomFittingModal } from "@/components/RoomFittingModal";
 
@@ -49,13 +48,16 @@ export function ProductCard({
           tabIndex={-1}
         >
           <div className="relative aspect-[4/5] w-full overflow-hidden">
-            <ProductCutout
-              product={product}
-              variantId={variantId}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={product.images[0]}
               alt={product.imageAlts[0] ?? product.name}
               loading={priority ? "eager" : "lazy"}
               fetchPriority={priority ? "high" : "auto"}
-              className="h-full w-full object-contain p-5 transition duration-500 ease-out group-hover:scale-[1.045]"
+              decoding="async"
+              className={`h-full w-full transition duration-500 ease-out group-hover:scale-[1.045] ${
+                product.images[0].endsWith(".jpg") ? "object-cover" : "object-contain p-5"
+              }`}
             />
           </div>
         </Link>

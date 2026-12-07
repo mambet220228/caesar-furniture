@@ -39,6 +39,8 @@ export interface Product {
   images: string[];
   imageAlts: string[];
   cutoutImage: string;
+  /** Реалистичные прозрачные изображения для виртуальной примерки по отделкам. */
+  roomImages?: Record<string, string>;
   tags: string[];
   isNew?: boolean;
   createdAt: string;
@@ -71,6 +73,11 @@ const CERAMIC: ProductVariant[] = [
 ];
 
 const CUTOUT = (name: string) => `/images/products/${name}-cutout.svg`;
+const PHOTO = (name: string) => `/images/products/${name}.jpg`;
+const ROOM_IMAGES = (name: string, variants: ProductVariant[]) =>
+  Object.fromEntries(
+    variants.map((variant) => [variant.id, `/images/products/${name}-room-${variant.id}.png`])
+  );
 
 export const CATEGORIES: Category[] = [
   {
@@ -78,28 +85,28 @@ export const CATEGORIES: Category[] = [
     name: "Диваны",
     short: "Диваны",
     description: "Мягкие формы, глубокая посадка и ткани, приятные на ощупь.",
-    image: CUTOUT("sofa-imperator"),
+    image: PHOTO("sofa-imperator"),
   },
   {
     id: "armchairs",
     name: "Кресла",
     short: "Кресла",
     description: "Точный силуэт и комфорт для чтения, разговоров и пауз.",
-    image: CUTOUT("armchair-senat"),
+    image: PHOTO("armchair-senat"),
   },
   {
     id: "tables",
     name: "Столы",
     short: "Столы",
     description: "Массив дерева, спокойные линии и надёжные конструкции.",
-    image: CUTOUT("table-pretor"),
+    image: PHOTO("table-pretor"),
   },
   {
     id: "lighting",
     name: "Свет",
     short: "Свет",
     description: "Тёплый сценарий света и лаконичные корпуса из металла.",
-    image: CUTOUT("floor-lamp-legion"),
+    image: PHOTO("floor-lamp-legion"),
   },
   {
     id: "decor",
@@ -127,9 +134,10 @@ export const PRODUCTS: Product[] = [
     care: "Пыль убирать мягкой щёткой насадки для мебели. Локальные загрязнения — влажной тканью без абразивов. Чехлы рекомендуется сдавать в профессиональную химчистку.",
     dimensions: { width: 240, depth: 105, height: 82 },
     variants: UPHOLSTERY,
-    images: [CUTOUT("sofa-imperator")],
+    images: [PHOTO("sofa-imperator")],
     imageAlts: ["Диван «Император» в графитовой отделке"],
     cutoutImage: CUTOUT("sofa-imperator"),
+    roomImages: ROOM_IMAGES("sofa-imperator", UPHOLSTERY),
     tags: ["диван", "модульный", "букле", "гостиная", "графит"],
     isNew: true,
     createdAt: "2026-11-18",
@@ -149,9 +157,10 @@ export const PRODUCTS: Product[] = [
     care: "Не использовать растворители и отбеливатели. Пятна обрабатывать сразу, не втирая. Вентилировать ткань и избегать прямого солнца.",
     dimensions: { width: 198, depth: 96, height: 86 },
     variants: UPHOLSTERY,
-    images: [CUTOUT("sofa-lavr")],
+    images: [PHOTO("sofa-lavr")],
     imageAlts: ["Диван «Лавр» в песочной отделке"],
     cutoutImage: CUTOUT("sofa-lavr"),
+    roomImages: ROOM_IMAGES("sofa-lavr", UPHOLSTERY),
     tags: ["диван", "двухместный", "шёлк", "компактный", "лавр"],
     createdAt: "2026-10-02",
     order: 20,
@@ -169,9 +178,10 @@ export const PRODUCTS: Product[] = [
     care: "Деревянные элементы протирать сухой мягкой тканью. Обивку чистить согласно ярлыку производителя, не допускать затирания пятен.",
     dimensions: { width: 88, depth: 92, height: 78 },
     variants: UPHOLSTERY,
-    images: [CUTOUT("armchair-senat")],
+    images: [PHOTO("armchair-senat")],
     imageAlts: ["Кресло «Сенат» с деревянными подлокотниками"],
     cutoutImage: CUTOUT("armchair-senat"),
+    roomImages: ROOM_IMAGES("armchair-senat", UPHOLSTERY),
     tags: ["кресло", "чтение", "ясень", "букле", "комфорт"],
     isNew: true,
     createdAt: "2026-11-29",
@@ -190,9 +200,10 @@ export const PRODUCTS: Product[] = [
     care: "Металл протирать влажной тканью и сразу сушить. Чехол снимать и чистить по указаниям на ярлыке, не отбеливать.",
     dimensions: { width: 76, depth: 84, height: 74 },
     variants: UPHOLSTERY,
-    images: [CUTOUT("armchair-avgust")],
+    images: [PHOTO("armchair-avgust")],
     imageAlts: ["Кресло «Август» на металлическом каркасе"],
     cutoutImage: CUTOUT("armchair-avgust"),
+    roomImages: ROOM_IMAGES("armchair-avgust", UPHOLSTERY),
     tags: ["кресло", "металл", "спальня", "компактное", "минимализм"],
     createdAt: "2026-09-14",
     order: 40,
@@ -210,9 +221,10 @@ export const PRODUCTS: Product[] = [
     care: "Использовать подставки под горячую посуду. Пятна удалять слегка влажной тканью, не оставляя воду на поверхности. Раз в год обновлять масляное покрытие.",
     dimensions: { width: 180, depth: 90, height: 75 },
     variants: WOOD,
-    images: [CUTOUT("table-pretor")],
+    images: [PHOTO("table-pretor")],
     imageAlts: ["Обеденный стол «Претор» из чёрного дуба"],
     cutoutImage: CUTOUT("table-pretor"),
+    roomImages: ROOM_IMAGES("table-pretor", WOOD),
     tags: ["стол", "обеденный", "дуб", "массив", "гостиная"],
     createdAt: "2026-08-21",
     order: 50,
@@ -230,9 +242,10 @@ export const PRODUCTS: Product[] = [
     care: "Протирать мягкой тканью вдоль волокон. Не ставить мокруе посуду без подставки. Избегать абразивных средств и резких перепадов влажности.",
     dimensions: { width: 200, depth: 100, height: 74 },
     variants: WOOD,
-    images: [CUTOUT("table-kogorta")],
+    images: [PHOTO("table-kogorta")],
     imageAlts: ["Обеденный стол «Когорта» из американского ореха"],
     cutoutImage: CUTOUT("table-kogorta"),
+    roomImages: ROOM_IMAGES("table-kogorta", WOOD),
     tags: ["стол", "обеденный", "орех", "восемь мест", "массив"],
     isNew: true,
     createdAt: "2026-12-01",
@@ -251,9 +264,10 @@ export const PRODUCTS: Product[] = [
     care: "Пыль удалять сухой салфеткой. Для шпона не использовать спреи непосредственно на поверхность. Протирать верх сухой или слегка влажной тканью.",
     dimensions: { width: 110, depth: 60, height: 38 },
     variants: WOOD,
-    images: [CUTOUT("coffee-table-mars")],
+    images: [PHOTO("coffee-table-mars")],
     imageAlts: ["Журнальный столик «Марс» с двухъярусной столешницей"],
     cutoutImage: CUTOUT("coffee-table-mars"),
+    roomImages: ROOM_IMAGES("coffee-table-mars", WOOD),
     tags: ["журнальный столик", "дуб", "два яруса", "гостиная"],
     createdAt: "2026-07-11",
     order: 70,
@@ -271,9 +285,10 @@ export const PRODUCTS: Product[] = [
     care: "Отключать от сети перед очисткой. Протирать корпус сухой тканью. Абажур не оставлять влажным; не использовать абразивные губки.",
     dimensions: { width: 45, depth: 45, height: 165 },
     variants: METAL,
-    images: [CUTOUT("floor-lamp-legion")],
+    images: [PHOTO("floor-lamp-legion")],
     imageAlts: ["Торшер «Легион» с латунной отделкой"],
     cutoutImage: CUTOUT("floor-lamp-legion"),
+    roomImages: ROOM_IMAGES("floor-lamp-legion", METAL),
     tags: ["торшер", "свет", "латунь", "led", "гостиная"],
     isNew: true,
     createdAt: "2026-11-08",
@@ -292,9 +307,10 @@ export const PRODUCTS: Product[] = [
     care: "Стекло очищать безворсовой тканью без спирта. Металлическое основание — сухой тканью. Не прикасаться к лампе мокрыми руками.",
     dimensions: { width: 35, depth: 35, height: 52 },
     variants: METAL,
-    images: [CUTOUT("table-lamp-rim")],
+    images: [PHOTO("table-lamp-rim")],
     imageAlts: ["Настольная лампа «Рим» с опаловым стеклянным абажуром"],
     cutoutImage: CUTOUT("table-lamp-rim"),
+    roomImages: ROOM_IMAGES("table-lamp-rim", METAL),
     tags: ["лампа", "настольная", "стекло", "свет", "спальня"],
     createdAt: "2026-06-19",
     order: 90,

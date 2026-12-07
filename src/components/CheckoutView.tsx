@@ -26,7 +26,6 @@ import {
   type DeliveryMethod,
 } from "@/lib/pricing";
 import { formatKopecks } from "@/lib/money";
-import { ProductCutout } from "@/components/ProductCutout";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 export const LAST_ORDER_KEY = "caesar_last_order";
@@ -500,11 +499,13 @@ export function CheckoutView() {
             const variant = variantById(product, line.variantId) ?? product.variants[0];
             return (
               <li key={cart.lineKey(line)} className="flex items-center gap-3">
-                <ProductCutout
-                  product={product}
-                  variantId={line.variantId}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={product.images[0]}
                   alt=""
-                  className="h-14 w-11 rounded-lg bg-lift object-contain p-1"
+                  className={`h-14 w-11 rounded-lg bg-lift ${
+                    product.images[0].endsWith(".jpg") ? "object-cover" : "object-contain p-1"
+                  }`}
                 />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[0.83rem] font-medium text-bone">{product.name}</p>

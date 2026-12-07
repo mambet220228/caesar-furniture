@@ -6,7 +6,6 @@ import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 import { ArrowRight, ImagePlus, ShoppingBag, X } from "lucide-react";
 import { Dialog } from "@/components/ui/Dialog";
-import { ProductCutout } from "@/components/ProductCutout";
 import { RoomFittingModal } from "@/components/RoomFittingModal";
 import {
   dimensionsLabel,
@@ -69,11 +68,13 @@ export function QuickView({
       <Dialog open={open} onClose={onClose} label={product.name} labelledBy={titleId} panelClassName="max-w-2xl">
         <div className="grid sm:grid-cols-[1fr_1.15fr]">
           <div className="relative max-sm:hidden">
-            <ProductCutout
-              product={product}
-              variantId={variant.id}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={product.images[0]}
               alt={product.imageAlts[0] ?? product.name}
-              className="h-full w-full rounded-l-2xl bg-gradient-to-b from-lift to-stone object-contain p-8"
+              className={`h-full w-full rounded-l-2xl bg-lift ${
+                product.images[0].endsWith(".jpg") ? "object-cover" : "object-contain p-8"
+              }`}
             />
           </div>
           <div className="relative flex flex-col p-5 sm:p-6">
@@ -86,11 +87,13 @@ export function QuickView({
               <X className="h-5 w-5" aria-hidden />
             </button>
 
-            <ProductCutout
-              product={product}
-              variantId={variant.id}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={product.images[0]}
               alt={product.imageAlts[0] ?? product.name}
-              className="mb-4 aspect-[4/5] w-full rounded-xl bg-gradient-to-b from-lift to-stone object-contain p-6 sm:hidden"
+              className={`mb-4 aspect-[4/5] w-full rounded-xl bg-lift sm:hidden ${
+                product.images[0].endsWith(".jpg") ? "object-cover" : "object-contain p-6"
+              }`}
             />
 
             <h2 id={titleId} className="font-display pr-10 text-xl font-bold leading-tight text-bone">
