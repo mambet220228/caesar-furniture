@@ -1,0 +1,98 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { DemoBanner, InfoSection, PageHeader } from "@/components/Static";
+import { Reveal } from "@/components/Reveal";
+
+export const metadata: Metadata = {
+  title: "О бренде",
+  description:
+    "CAESAR FURNITURE — дизайнерская мебель в эстетике чёрного камня, тёплого золота и честных материалов.",
+};
+
+export default function AboutPage() {
+  return (
+    <div className="container-app pt-8 lg:pt-10">
+      <Breadcrumbs items={[{ label: "О бренде" }]} />
+      <PageHeader
+        eyebrow="CAESAR FURNITURE"
+        title="Мебель, которая держит пространство"
+        description="Мы соединяем скульптурные формы и понятные материалы. Без кричащих логотипов, случайных деталей и обещаний, которые нечем подтвердить."
+      />
+
+      <div className="grid items-center gap-10 lg:grid-cols-2">
+        <Reveal>
+          <div className="relative overflow-hidden rounded-3xl border border-line/70">
+            <img
+              src="/images/rooms/living-room.jpg"
+              alt="Светлый минималистичный интерьер гостиной с тёплым деревянным полом"
+              loading="lazy"
+              decoding="async"
+              className="aspect-[4/3] w-full object-cover"
+            />
+            <div
+              aria-hidden
+              className="absolute inset-0 bg-gradient-to-t from-void/75 via-transparent to-transparent"
+            />
+            <p className="absolute bottom-5 left-5 font-display text-lg font-bold text-bone">
+              Спокойная архитектура повседневного пространства
+            </p>
+          </div>
+        </Reveal>
+        <Reveal delay={120}>
+          <div className="space-y-5 text-[0.95rem] leading-relaxed text-mute">
+            <p>
+              CAESAR FURNITURE начался с простой мысли: мебель должна выглядеть цельно и при этом
+              быть удобной каждый день. Мы оставляем в модели только то, что отвечает за форму,
+              опору, посадку или хранение.
+            </p>
+            <p>
+              Римская тема для нас — язык пропорций и деталей: монограмма CS, лавровая ветвь,
+              строгая композиция и тёплые металлические акценты. Не костюм и не декоративный штамп,
+              а способ придать интерьеру собранность.
+            </p>
+            <p>
+              Палитра бренда — чёрный камень с тонкими золотыми жилами. Она переходит из интерьера
+              в тактильные материалы, фурнитуру и цифровой магазин.
+            </p>
+            <Link href="/catalog" className="btn btn-gold mt-2">
+              Смотреть каталог
+              <ArrowRight className="h-4 w-4" aria-hidden />
+            </Link>
+          </div>
+        </Reveal>
+      </div>
+
+      <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <InfoSection title="Маленькие серии">
+          <p>
+            Мы не гонимся за объёмом: каждая коллекция — ограниченный набор моделей, которые легко
+            сочетать между собой. Без придуманных цифр «тысяч клиентов» — судите по формам и материалам.
+          </p>
+        </InfoSection>
+        <InfoSection title="Честные карточки">
+          <p>
+            В каждой карточке — габариты, состав материалов, правила ухода и варианты отделки.
+            Схема сравнивает изделие с человеком и дверным проёмом, а примерка в комнате помогает
+            оценить масштаб до покупки.
+          </p>
+        </InfoSection>
+        <InfoSection title="Уважение к покупателю">
+          <p>
+            Без манипулятивных таймеров и фальшивого дефицита. Стоимость подъёма и сборки видна
+            заранее, условия доставки описаны человеческим языком.
+          </p>
+        </InfoSection>
+      </div>
+
+      <div className="mt-10">
+        <DemoBanner>
+          CAESAR FURNITURE — демонстрационный проект: история бренда художественная, ассортимент и
+          условия показаны для примера. При настоящем запуске этот раздел расскажет о реальной
+          команде и производстве.
+        </DemoBanner>
+      </div>
+    </div>
+  );
+}

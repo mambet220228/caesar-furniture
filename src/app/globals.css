@@ -1,0 +1,608 @@
+@import "tailwindcss";
+
+@theme {
+  --color-void: #0b0b0d;
+  --color-stone: #151518;
+  --color-lift: #1c1c21;
+  --color-shelf: #232329;
+  --color-line: #2c2c34;
+  --color-gold: #c8a45d;
+  --color-gold-2: #e1c785;
+  --color-bone: #f4f1ea;
+  --color-mute: #a6a19a;
+
+  --font-display: "Playfair Display", "Georgia", "Times New Roman", serif;
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial,
+    sans-serif;
+}
+
+/* ---------------------------- Шрифты (локальные) ---------------------------- */
+
+@font-face {
+  font-family: "Playfair Display";
+  src: url("/fonts/playfair-display-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2010-205E, U+20AC;
+}
+@font-face {
+  font-family: "Playfair Display";
+  src: url("/fonts/playfair-display-cyrillic-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0400-04FF, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: "Playfair Display";
+  src: url("/fonts/playfair-display-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2010-205E, U+20AC;
+}
+@font-face {
+  font-family: "Playfair Display";
+  src: url("/fonts/playfair-display-cyrillic-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0400-04FF, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: "Playfair Display";
+  src: url("/fonts/playfair-display-latin-800-normal.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2010-205E, U+20AC;
+}
+@font-face {
+  font-family: "Playfair Display";
+  src: url("/fonts/playfair-display-cyrillic-800-normal.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0400-04FF, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2010-205E, U+20AC;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter-cyrillic-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0400-04FF, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2010-205E, U+20AC;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter-cyrillic-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0400-04FF, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2010-205E, U+20AC;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter-cyrillic-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0400-04FF, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2010-205E, U+20AC;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter-cyrillic-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0400-04FF, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+/* ------------------------------ База ------------------------------ */
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background-color: var(--color-void);
+  color: var(--color-bone);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+  min-height: 100dvh;
+}
+
+::selection {
+  background: rgba(200, 164, 93, 0.35);
+  color: var(--color-bone);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 8px;
+}
+*::-webkit-scrollbar-track {
+  background: var(--color-void);
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--color-line);
+  border-radius: 8px;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: rgba(200, 164, 93, 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* --------------------------- Утилиты бренда --------------------------- */
+
+.container-app {
+  width: 100%;
+  max-width: 1320px;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 2.5rem);
+}
+
+.eyebrow {
+  font-family: var(--font-sans);
+  text-transform: uppercase;
+  letter-spacing: 0.32em;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--color-gold);
+}
+
+.h-display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.gold-hr {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(200, 164, 93, 0.55),
+    transparent
+  );
+  border: 0;
+}
+
+.card {
+  border: 1px solid var(--color-line);
+  background: color-mix(in srgb, var(--color-lift) 82%, transparent);
+  border-radius: 1rem;
+}
+
+/* Кнопки */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 2.9rem;
+  padding: 0.78rem 1.6rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color 0.22s ease,
+    color 0.22s ease,
+    border-color 0.22s ease,
+    transform 0.22s ease,
+    box-shadow 0.22s ease,
+    opacity 0.22s ease;
+}
+.btn:active {
+  transform: translateY(1px) scale(0.99);
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+.btn-gold {
+  background: linear-gradient(180deg, #d9b877, var(--color-gold));
+  color: #141310;
+  box-shadow: 0 10px 30px -12px rgba(200, 164, 93, 0.55);
+}
+.btn-gold:hover:not(:disabled) {
+  background: linear-gradient(180deg, #e7cd93, #d2af6d);
+  box-shadow: 0 14px 36px -12px rgba(200, 164, 93, 0.7);
+}
+.btn-ghost {
+  border: 1px solid var(--color-line);
+  background: rgba(21, 21, 24, 0.6);
+  color: var(--color-bone);
+}
+.btn-ghost:hover:not(:disabled) {
+  border-color: rgba(200, 164, 93, 0.65);
+  color: var(--color-gold-2);
+}
+.btn-quiet {
+  min-height: 2.5rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 999px;
+  color: var(--color-mute);
+  background: transparent;
+  border: 1px solid transparent;
+}
+.btn-quiet:hover:not(:disabled) {
+  color: var(--color-gold-2);
+  border-color: rgba(200, 164, 93, 0.35);
+}
+
+/* Поля форм */
+.label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-mute);
+  margin-bottom: 0.45rem;
+}
+.input {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.8rem;
+  border: 1px solid var(--color-line);
+  background: var(--color-stone);
+  color: var(--color-bone);
+  font-size: 0.95rem;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.input::placeholder {
+  color: #6f6b64;
+}
+.input:focus {
+  outline: none;
+  border-color: rgba(200, 164, 93, 0.7);
+  box-shadow: 0 0 0 3px rgba(200, 164, 93, 0.15);
+}
+.input-error {
+  border-color: rgba(240, 130, 130, 0.75) !important;
+}
+.field-error {
+  margin-top: 0.4rem;
+  font-size: 0.8rem;
+  color: #eda9a9;
+}
+
+/* Чипы фильтров */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.5rem;
+  padding: 0.5rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-line);
+  background: rgba(28, 28, 33, 0.7);
+  color: var(--color-bone);
+  font-size: 0.83rem;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+.chip:hover {
+  border-color: rgba(200, 164, 93, 0.5);
+}
+.chip[aria-pressed="true"],
+.chip-active {
+  border-color: var(--color-gold);
+  background: rgba(200, 164, 93, 0.12);
+  color: var(--color-gold-2);
+}
+
+/* Горизонтальная лента со скролл-снапом */
+.snap-row {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 0.25rem;
+}
+.snap-row::-webkit-scrollbar {
+  display: none;
+}
+.snap-row > * {
+  scroll-snap-align: start;
+  flex-shrink: 0;
+}
+
+.skip-link {
+  position: fixed;
+  left: 1rem;
+  top: -4rem;
+  z-index: 200;
+  padding: 0.6rem 1rem;
+  border-radius: 0.6rem;
+  background: var(--color-gold);
+  color: #141310;
+  font-weight: 600;
+  font-size: 0.85rem;
+  transition: top 0.2s ease;
+}
+.skip-link:focus-visible {
+  top: 1rem;
+}
+
+.skeleton {
+  border-radius: 0.9rem;
+  border: 1px solid var(--color-line);
+  background: linear-gradient(100deg, var(--color-lift) 35%, var(--color-shelf) 50%, var(--color-lift) 65%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.6s linear infinite;
+}
+
+.img-mask-fade {
+  -webkit-mask-image: radial-gradient(
+    90% 92% at 50% 42%,
+    black 55%,
+    transparent 98%
+  );
+  mask-image: radial-gradient(90% 92% at 50% 42%, black 55%, transparent 98%);
+}
+
+.no-hover-scrollbar {
+  scrollbar-width: none;
+}
+
+/* ------------------------------ Анимации ------------------------------ */
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes toast-in-kf {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes skeleton-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes dialog-backdrop-kf {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes dialog-center-kf {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+}
+
+@keyframes dialog-sheet-kf {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes dialog-side-kf {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes dialog-top-kf {
+  from {
+    transform: translateY(-102%);
+  }
+}
+
+@keyframes caesar-in-kf {
+  0% {
+    opacity: 0;
+    transform: scale(1.06);
+    filter: brightness(0.4) blur(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+    filter: brightness(1) blur(0);
+  }
+}
+
+@keyframes intro-letter-kf {
+  from {
+    opacity: 0;
+    transform: translateY(1.2em) rotate(2deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes intro-line-kf {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes intro-out-kf {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes glow-pulse-kf {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+.anim-rise {
+  animation: rise 0.55s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+.d1 { animation-delay: 0.08s; }
+.d2 { animation-delay: 0.16s; }
+.d3 { animation-delay: 0.24s; }
+.d4 { animation-delay: 0.32s; }
+.d5 { animation-delay: 0.4s; }
+
+.toast-in {
+  animation: toast-in-kf 0.28s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+.dialog-backdrop {
+  animation: dialog-backdrop-kf 0.22s ease both;
+}
+.dialog-center {
+  animation: dialog-center-kf 0.26s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+.dialog-sheet {
+  animation: dialog-sheet-kf 0.3s cubic-bezier(0.22, 0.9, 0.3, 1) both;
+}
+.dialog-side {
+  animation: dialog-side-kf 0.28s cubic-bezier(0.22, 0.9, 0.3, 1) both;
+}
+.dialog-top {
+  animation: dialog-top-kf 0.26s cubic-bezier(0.22, 0.9, 0.3, 1) both;
+}
+
+/* Reveal-on-scroll (управляется IntersectionObserver) */
+.reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 0.61, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Интро Цезаря */
+.intro-caesar {
+  animation: caesar-in-kf 1.15s cubic-bezier(0.22, 0.61, 0.36, 1) 0.15s both;
+}
+.intro-letter {
+  display: inline-block;
+  animation: intro-letter-kf 0.6s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+.intro-line {
+  transform-origin: center;
+  animation: intro-line-kf 0.8s ease 1.15s both;
+}
+.intro-glow {
+  animation: glow-pulse-kf 4s ease-in-out 1.4s infinite;
+}
+.intro-out {
+  animation: intro-out-kf 0.5s ease 3s both;
+}
+.intro-static {
+  animation: intro-out-kf 0.4s ease 1.4s both;
+}

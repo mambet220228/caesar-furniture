@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+<defs>
+  <linearGradient id="shine" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#ffffff" stop-opacity=".28"/>
+    <stop offset=".45" stop-color="#ffffff" stop-opacity=".04"/>
+    <stop offset="1" stop-color="#000000" stop-opacity=".22"/>
+  </linearGradient>
+  <linearGradient id="metal" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#000000" stop-opacity=".35"/>
+    <stop offset=".35" stop-color="#ffffff" stop-opacity=".32"/>
+    <stop offset=".65" stop-color="#ffffff" stop-opacity=".06"/>
+    <stop offset="1" stop-color="#000000" stop-opacity=".38"/>
+  </linearGradient>
+  <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#fff7e6" stop-opacity=".78"/>
+    <stop offset=".5" stop-color="#e8d8b8" stop-opacity=".38"/>
+    <stop offset="1" stop-color="#7a6a50" stop-opacity=".58"/>
+  </linearGradient>
+  <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%">
+    <feDropShadow dx="0" dy="16" stdDeviation="14" flood-color="#000000" flood-opacity=".38"/>
+  </filter>
+</defs>
+
+<g filter="url(#shadow)">
+  <ellipse cx="400" cy="504" rx="112" ry="23" fill="#8B8175"/>
+  <ellipse cx="400" cy="504" rx="112" ry="23" fill="url(#metal)"/>
+  <path d="M400 492V334" stroke="#8B8175" stroke-width="12"/>
+  <path d="M400 492V334" stroke="url(#metal)" stroke-width="4"/>
+  <path d="M294 176h212l62 158H232l62-158Z" fill="url(#glass)" stroke="#8B8175" stroke-width="5"/>
+  <ellipse cx="400" cy="176" rx="106" ry="20" fill="#8B8175"/>
+  <ellipse cx="400" cy="176" rx="90" ry="13" fill="#fff7e6" fill-opacity=".55"/>
+  <path d="M319 199h162" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>
+</g>
+</svg>
