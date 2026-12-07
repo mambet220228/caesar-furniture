@@ -5,17 +5,28 @@ title CAESAR FURNITURE
 
 set "NODE_DIR=%~dp0node"
 set "PATH=%NODE_DIR%;%PATH%"
+set "NODE_VERSION=v22.14.0"
 
 where node >nul 2>nul
 if errorlevel 1 (
   if exist "%NODE_DIR%\node.exe" goto :nodeok
 
   echo Node.js is not installed.
-  echo Downloading a portable version into the project folder...
-  echo No administrator rights are required.
+  echo Downloading portable Node.js into the project folder...
+  echo No administrator rights or PowerShell are required.
   echo.
-  powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0install-portable-node.ps1"
+
+  where powershell >nul 2>nul && powershell -NoProfile -ExecutionPolicy Bypass -Command "$v=(Invoke-RestMethod https://nodejs.org/dist/index.json | Where-Object { $_.lts -and $_.files -contains 'win-x64-zip' } | Select-Object -First 1).version; Invoke-WebRequest ('https://nodejs.org/dist/'+$v+'/node-'+$v+'-win-x64.zip') -OutFile '%~dp0node-portable.zip'"
+  if not exist "%~dp0node-portable.zip" (
+    certutil -urlcache -split -f "https://nodejs.org/dist/%NODE_VERSION%/node-%NODE_VERSION%-win-x64.zip" "%~dp0node-portable.zip"
+  )
+  if not exist "%~dp0node-portable.zip" goto :nodeerror
+
+  tar -xf "%~dp0node-portable.zip" -C "%~dp0"
   if errorlevel 1 goto :nodeerror
+  move /y "%~dp0node-%NODE_VERSION%-win-x64" "%NODE_DIR%" >nul 2>nul
+  if not exist "%NODE_DIR%\node.exe" goto :nodeerror
+  del /q "%~dp0node-portable.zip" >nul 2>nul
 )
 
 :nodeok
@@ -35,7 +46,7 @@ if not exist "node_modules\" (
 
 echo [2/2] Starting CAESAR FURNITURE...
 echo The browser will open automatically in a few seconds.
-start "" /b powershell -NoProfile -Command "Start-Sleep -Seconds 5; Start-Process 'http://localhost:3000'"
+start "" /b cmd /c "timeout /t 5 /nobreak >nul & start http://localhost:3000"
 call npm run dev -- --hostname 0.0.0.0 --port 3000
 goto :end
 
