@@ -6,12 +6,12 @@
 
 ### Быстрый запуск двойным кликом
 
-- **Windows:** открой `START.bat` — он скачает portable-версию Node.js в папку `node` без прав администратора и PowerShell (через `certutil` и `tar`), установит зависимости, запустит сервер и откроет браузер.
+- **Windows:** открой `START.bat` — в архиве уже находятся готовая production-сборка и portable Node.js. Интернет, PowerShell и права администратора не нужны.
 - **macOS:** открой `START.command`.
 - **Linux:** запусти `./start.sh`.
 - `index.html` — страница-подсказка со ссылкой на `http://localhost:3000` и проверкой сервера.
 
-Если автоматическая загрузка Node.js заблокирована, на странице https://nodejs.org/en/download выбери **Standalone Binary (.zip)**, а не Windows Installer. Распакуй архив так, чтобы `node.exe` оказался в папке `node` рядом с `START.bat`.
+Offline-версия находится в папках `caesar-offline` и `offline-runtime`. Для разработки из исходников по-прежнему можно использовать `npm install` и `npm run dev`.
 
 ### Вручную
 

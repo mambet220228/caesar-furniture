@@ -5,6 +5,7 @@ const previewHost = process.env.E2B_SANDBOX_ID
   : undefined;
 
 const nextConfig: NextConfig = {
+  output: "standalone",
   // Arena проксирует dev-сервер через отдельный e2b.app origin.
   // Без этого Next.js отдаёт 403 на /_next/* и HMR, и preview выглядит сломанным.
   allowedDevOrigins: previewHost ? [previewHost, "*.e2b.app"] : ["*.e2b.app"],

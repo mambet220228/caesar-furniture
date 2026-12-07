@@ -1,6 +1,9 @@
 node_modules/
 node/
 .next/
+caesar-offline/
+offline-runtime/
+node-portable.zip
 out/
 build/
 dist/
