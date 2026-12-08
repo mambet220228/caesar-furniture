@@ -33,7 +33,8 @@ if not exist "%NODE_EXE%" (
     exit /b 1
   )
   echo [1/4] Extracting portable Node.js...
-  tar -xf "%NODE_ARCHIVE%" -C "%~dp0"
+  rem Use a relative archive path: Windows tar cannot chdir to some Cyrillic folder names.
+  tar -xf node.tar
   if errorlevel 1 goto :extracterror
 )
 
@@ -57,7 +58,7 @@ if exist "%APP_ARCHIVE%" (
   )
   if not exist "%APP_DIR%" mkdir "%APP_DIR%"
   echo [2/4] Extracting or updating the application...
-  tar -xf "%APP_ARCHIVE%" -C "%APP_DIR%"
+  call :extract_app
   if errorlevel 1 goto :extracterror
 ) else (
   if not exist "%APP_DIR%\server.js" (
@@ -119,6 +120,15 @@ echo  3. Open http://127.0.0.1:%PORT% manually.
 echo.
 pause
 exit /b %EXIT_CODE%
+
+:extract_app
+rem Extract from inside app using an ASCII relative path. This avoids Windows tar
+rem failing with "could not chdir" when the parent folder has a Cyrillic name.
+pushd "%APP_DIR%" || exit /b 1
+tar -xf ..\app.tar
+set "APP_TAR_EXIT=%ERRORLEVEL%"
+popd
+exit /b %APP_TAR_EXIT%
 
 :extracterror
 echo.
