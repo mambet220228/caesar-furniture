@@ -9,7 +9,9 @@
 - **Windows:** открой `START.bat` — в архиве уже находятся готовая production-сборка и portable Node.js. Интернет, PowerShell и права администратора не нужны.
 - **macOS:** открой `START.command`.
 - **Linux:** запусти `./start.sh`.
-- `index.html` — страница-подсказка со ссылкой на `http://localhost:3000` и проверкой сервера.
+- `index.html` — страница-подсказка со ссылкой на `http://127.0.0.1:3000` и проверкой сервера.
+
+Если браузер показывает `ERR_CONNECTION_REFUSED`, открой именно `http://127.0.0.1:3000` и не закрывай чёрное окно `START.bat`.
 
 Offline-версия находится в папках `caesar-offline` и `offline-runtime`. Для разработки из исходников по-прежнему можно использовать `npm install` и `npm run dev`.
 

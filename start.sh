@@ -15,5 +15,5 @@ else
 fi
 
 echo "[2/2] Starting CAESAR FURNITURE..."
-( sleep 4; if command -v xdg-open >/dev/null 2>&1; then xdg-open "http://localhost:3000"; fi ) &
+( sleep 4; if command -v xdg-open >/dev/null 2>&1; then xdg-open "http://127.0.0.1:3000"; fi ) &
 npm run dev -- --hostname 0.0.0.0 --port 3000
