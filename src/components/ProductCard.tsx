@@ -2,12 +2,11 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Eye, Heart, ImagePlus } from "lucide-react";
+import { Eye, Heart } from "lucide-react";
 import { discountPercent, dimensionsLabel, inStock, priceForVariant, type Product } from "@/lib/products";
 import { formatKopecks } from "@/lib/money";
 import { useFavorites, useToast } from "@/components/providers";
 import { QuickView } from "@/components/QuickView";
-import { RoomFittingModal } from "@/components/RoomFittingModal";
 
 export function ProductCard({
   product,
@@ -19,7 +18,6 @@ export function ProductCard({
   const fav = useFavorites();
   const toast = useToast();
   const [quickOpen, setQuickOpen] = useState(false);
-  const [roomOpen, setRoomOpen] = useState(false);
   const firstAvailable = product.variants.find((v) => v.inStock) ?? product.variants[0];
   const [variantId, setVariantId] = useState(firstAvailable.id);
   const active = fav.has(product.id);
@@ -136,20 +134,9 @@ export function ProductCard({
             />
           ))}
         </div>
-        <button
-          type="button"
-          onClick={() => setRoomOpen(true)}
-          className="mt-2 inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-line px-3 text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-bone/85 transition hover:border-gold/60 hover:text-gold-2"
-        >
-          <ImagePlus className="h-3.5 w-3.5 text-gold" aria-hidden />
-          Примерить в комнате
-        </button>
       </div>
 
       <QuickView product={product} open={quickOpen} onClose={() => setQuickOpen(false)} />
-      {roomOpen ? (
-        <RoomFittingModal product={product} open onClose={() => setRoomOpen(false)} />
-      ) : null}
     </article>
   );
 }

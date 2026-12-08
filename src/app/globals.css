@@ -606,3 +606,45 @@ body {
 .intro-static {
   animation: intro-out-kf 0.4s ease 1.4s both;
 }
+
+/* ------------------------------ Карта ------------------------------ */
+
+.caesar-map-marker__pin {
+  position: relative;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid rgba(225, 199, 133, 0.8);
+  border-radius: 50% 50% 50% 4px;
+  background: linear-gradient(180deg, #e1c785, #c8a45d);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+  transform: rotate(-45deg);
+}
+.caesar-map-marker__dot {
+  width: 10px;
+  height: 10px;
+  border: 2px solid rgba(11, 11, 13, 0.8);
+  border-radius: 50%;
+  background: #0b0b0d;
+}
+.leaflet-container {
+  background: #1c1c21;
+  font-family: var(--font-sans);
+}
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  color: #f4f1ea;
+  background: #151518;
+}
+.leaflet-popup-content-wrapper {
+  border: 1px solid rgba(200, 164, 93, 0.35);
+  border-radius: 12px;
+}
+.leaflet-popup-content {
+  margin: 12px 14px;
+  font-size: 12px;
+}
+.leaflet-container a.leaflet-popup-close-button {
+  color: #a6a19a;
+}

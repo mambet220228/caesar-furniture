@@ -1,4 +1,8 @@
+import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
+import { db, ensureDatabase } from "@/db";
+import { orderItems as orderItemsTable, orders } from "@/db/schema";
+import { getCurrentUser } from "@/lib/auth";
 import {
   dimensionsLabel,
   priceForVariant,
@@ -18,7 +22,7 @@ export const runtime = "nodejs";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PAYMENTS: Record<string, string> = {
   receipt: "При получении",
-  online_demo: "Онлайн (демо, без списания)",
+  online_demo: "Онлайн (не подключено, без списания)",
 };
 
 interface IncomingLine {
@@ -156,58 +160,61 @@ export async function POST(req: Request) {
     };
   });
 
-  // ---------- Сохранение в демо-базу (не обязательно для работы магазина) ----------
-  let persisted = false;
+  // ---------- Сохранение заказа в SQLite (одна атомарная операция) ----------
   try {
-    const { pool } = await import("@/db");
-    if (!pool) throw new Error("database_not_configured");
-    await pool.query(`
-      CREATE TABLE IF NOT EXISTS demo_orders (
-        id SERIAL PRIMARY KEY,
-        order_number TEXT UNIQUE NOT NULL,
-        customer JSONB NOT NULL,
-        delivery JSONB NOT NULL,
-        payment TEXT NOT NULL,
-        comment TEXT NOT NULL DEFAULT '',
-        items JSONB NOT NULL,
-        promo TEXT,
-        subtotal INTEGER NOT NULL,
-        discount INTEGER NOT NULL,
-        shipping INTEGER NOT NULL,
-        services INTEGER NOT NULL DEFAULT 0,
-        total INTEGER NOT NULL,
-        demo BOOLEAN NOT NULL DEFAULT TRUE,
-        created_at TIMESTAMPTZ NOT NULL DEFAULT now()
-      )
-    `);
-    await pool.query(
-      `INSERT INTO demo_orders
-        (order_number, customer, delivery, payment, comment, items, promo, subtotal, discount, shipping, services, total, demo)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,TRUE)`,
-      [
-        number,
-        JSON.stringify({ name, phone, email }),
-        JSON.stringify({ method, city, address, services }),
+    await ensureDatabase();
+    const user = await getCurrentUser();
+    const orderId = randomUUID();
+    const itemRows = lines.map((line, index) => {
+      const product = productById(line.productId)!;
+      const unitPrice = priceForVariant(product, line.variantId);
+      return {
+        id: randomUUID(),
+        orderId,
+        productId: line.productId,
+        variantId: line.variantId,
+        name: orderItems[index].name,
+        variantName: orderItems[index].variant,
+        qty: line.qty,
+        priceKopecks: unitPrice,
+        sumKopecks: unitPrice * line.qty,
+      };
+    });
+
+    await db.batch([
+      db.insert(orders).values({
+        id: orderId,
+        orderNumber: number,
+        userId: user?.id ?? null,
+        customer: JSON.stringify({ name, phone, email }),
+        delivery: JSON.stringify({ method, city, address, services }),
         payment,
         comment,
-        JSON.stringify(orderItems),
-        totals.promoApplied ? promoRaw.toUpperCase() : null,
-        totals.subtotal,
-        totals.discount,
-        totals.shipping,
-        totals.services,
-        totals.total,
-      ]
+        items: JSON.stringify(orderItems),
+        promo: totals.promoApplied ? promoRaw.toUpperCase() : null,
+        subtotal: totals.subtotal,
+        discount: totals.discount,
+        shipping: totals.shipping,
+        services: totals.services,
+        total: totals.total,
+      }),
+      db.insert(orderItemsTable).values(itemRows),
+    ]);
+  } catch (error) {
+    console.error("order_persist", error);
+    return NextResponse.json(
+      {
+        ok: false,
+        code: "DATABASE",
+        errors: [{ field: "form", message: "Не удалось сохранить заказ. Попробуйте ещё раз." }],
+      },
+      { status: 503 }
     );
-    persisted = true;
-  } catch {
-    persisted = false; // магазин продолжает работать и без базы
   }
 
   return NextResponse.json({
     ok: true,
-    demo: true,
-    persisted,
+    persisted: true,
     order: {
       number,
       itemCount: totals.itemCount,
@@ -225,7 +232,7 @@ export async function POST(req: Request) {
     customer: { name, phone, email },
     delivery: {
       method,
-      label: method === "pickup" ? "Самовывоз (демо-шоурум)" : "Курьерская доставка мебели",
+      label: method === "pickup" ? "Самовывоз из шоурума в Мытищах" : "Курьерская доставка мебели",
       city,
       address,
       services,

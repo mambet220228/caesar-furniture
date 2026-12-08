@@ -8,10 +8,10 @@ import { AlertTriangle, CheckCircle2, ShoppingBag } from "lucide-react";
 import { readStorage } from "@/components/providers";
 import { LAST_ORDER_KEY } from "@/components/CheckoutView";
 import { formatKopecks } from "@/lib/money";
+import { COMPANY } from "@/lib/company";
 
 export interface StoredOrder {
   ok: true;
-  demo: true;
   persisted: boolean;
   order: {
     number: string;
@@ -52,7 +52,7 @@ export function OrderSuccessView() {
         </span>
         <h1 className="mt-6 font-display text-2xl font-bold text-bone">Здесь появится ваш заказ</h1>
         <p className="mt-2 max-w-sm text-sm leading-relaxed text-mute">
-          Страница подтверждения показывает последний оформленный тестовый заказ. Соберите корзину — и возвращайтесь.
+          Страница подтверждения показывает последний оформленный заказ. Соберите корзину — и возвращайтесь.
         </p>
         <Link href="/catalog" className="btn btn-gold mt-7">
           Перейти в каталог
@@ -70,18 +70,21 @@ export function OrderSuccessView() {
           <CheckCircle2 className="h-9 w-9" aria-hidden />
         </span>
         <h1 className="h-display mt-6 text-[clamp(1.7rem,4vw,2.4rem)]">Заказ оформлен</h1>
-        <p className="mt-3 text-sm text-mute">Номер тестового заказа</p>
+        <p className="mt-3 text-sm text-mute">Номер заказа</p>
         <p className="mt-1 font-mono text-2xl font-bold tracking-[0.14em] text-gold-2">{order.number}</p>
       </div>
 
       <div className="mt-7 flex items-start gap-3 rounded-2xl border border-gold/30 bg-gold/5 p-4 text-sm leading-relaxed text-gold-2/95" role="note">
         <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
         <p>
-          Это демонстрационный заказ: он <strong>не передан продавцу</strong>, оплата не списана,
-          письма и звонки не выполняются.{" "}
           {data.persisted
-            ? "Запись сохранена в демо-базе данных для проверки."
-            : "Запись создана локально (демо-база недоступна)."}
+            ? "Заказ сохранён в базе магазина. Онлайн-оплата пока не подключена, поэтому деньги не списаны."
+            : "Не удалось подтвердить сохранение заказа. Свяжитесь с менеджером и назовите номер заказа."}{" "}
+          Для уточнения деталей:{" "}
+          <a href={`tel:${COMPANY.phones[0].href}`} className="font-semibold underline decoration-gold/40 underline-offset-4">
+            {COMPANY.phones[0].display}
+          </a>
+          .
         </p>
       </div>
 

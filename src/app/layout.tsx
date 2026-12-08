@@ -6,7 +6,7 @@ import { Background } from "@/components/Background";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 
-const siteUrl = process.env.SITE_URL ?? "http://localhost:3000";
+const siteUrl = process.env.SITE_URL ?? "http://127.0.0.1:3000";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -15,16 +15,14 @@ export const metadata: Metadata = {
     template: "%s — CAESAR FURNITURE",
   },
   description:
-    "Демонстрационный магазин дизайнерской мебели CAESAR FURNITURE: диваны, кресла, столы, свет и декор в эстетике чёрного камня и тёплого золота.",
-  // Демонстрационный режим: индексация запрещена.
-  // Для настоящего запуска замените на { index: true, follow: true }.
-  robots: { index: false, follow: false },
+    "Магазин дизайнерской мебели CAESAR FURNITURE: диваны, кресла, столы, свет и декор в эстетике чёрного камня и тёплого золота.",
+  robots: { index: true, follow: true },
   openGraph: {
     type: "website",
     locale: "ru_RU",
     siteName: "CAESAR FURNITURE",
     title: "CAESAR FURNITURE — дизайнерская мебель",
-    description: "Чёрный камень, тёплое золото и выразительные формы. Демонстрационный магазин мебели.",
+    description: "Чёрный камень, тёплое золото и выразительные формы. Дизайнерская мебель CAESAR FURNITURE.",
     images: ["/images/rooms/living-room.jpg"],
   },
 };

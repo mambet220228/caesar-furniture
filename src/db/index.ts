@@ -1,21 +1,226 @@
-import { drizzle } from "drizzle-orm/node-postgres";
-import { Pool } from "pg";
+import { mkdirSync } from "node:fs";
+import path from "node:path";
+import { createClient, type Client } from "@libsql/client";
+import { drizzle } from "drizzle-orm/libsql";
+import { CATEGORIES, PRODUCTS } from "@/lib/products";
+import { PROMOTIONS } from "@/lib/promotions";
+import * as schema from "@/db/schema";
 
-const databaseUrl = process.env.DATABASE_URL;
+const configuredUrl = process.env.DATABASE_URL?.trim();
+const localUrl = `file:${path.join(process.cwd(), "data", "caesar.db")}`;
+const databaseUrl =
+  configuredUrl && /^(file:|libsql:|https:)/.test(configuredUrl) ? configuredUrl : localUrl;
 
-const globalForDb = globalThis as typeof globalThis & {
-  __arenaNextJsPostgresqlPool?: Pool | null;
-};
-
-export const pool = databaseUrl
-  ? (globalForDb.__arenaNextJsPostgresqlPool ??
-    new Pool({
-      connectionString: databaseUrl,
-    }))
-  : null;
-
-if (process.env.NODE_ENV !== "production") {
-  globalForDb.__arenaNextJsPostgresqlPool = pool;
+if (databaseUrl.startsWith("file:")) {
+  mkdirSync(path.dirname(databaseUrl.slice(5)), { recursive: true });
 }
 
-export const db = pool ? drizzle(pool) : null;
+export const client: Client = createClient({ url: databaseUrl });
+export const db = drizzle(client, { schema });
+
+let ready: Promise<void> | null = null;
+
+async function createTables() {
+  await client.executeMultiple(`
+    CREATE TABLE IF NOT EXISTS users (
+      id TEXT PRIMARY KEY,
+      full_name TEXT NOT NULL,
+      phone TEXT NOT NULL,
+      email TEXT NOT NULL UNIQUE,
+      password_hash TEXT NOT NULL,
+      role TEXT NOT NULL DEFAULT 'customer',
+      created_at INTEGER NOT NULL DEFAULT (strftime('%s','now') * 1000)
+    );
+
+    CREATE TABLE IF NOT EXISTS sessions (
+      token_hash TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      expires_at INTEGER NOT NULL,
+      created_at INTEGER NOT NULL DEFAULT (strftime('%s','now') * 1000)
+    );
+    CREATE INDEX IF NOT EXISTS sessions_user_idx ON sessions(user_id);
+
+    CREATE TABLE IF NOT EXISTS categories (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      slug TEXT NOT NULL UNIQUE,
+      description TEXT NOT NULL DEFAULT '',
+      image TEXT NOT NULL DEFAULT '',
+      sort_order INTEGER NOT NULL DEFAULT 0
+    );
+
+    CREATE TABLE IF NOT EXISTS products (
+      id TEXT PRIMARY KEY,
+      slug TEXT NOT NULL UNIQUE,
+      category_id TEXT NOT NULL REFERENCES categories(id),
+      name TEXT NOT NULL,
+      price_kopecks INTEGER NOT NULL,
+      old_price_kopecks INTEGER,
+      description TEXT NOT NULL,
+      composition TEXT NOT NULL,
+      care TEXT NOT NULL,
+      width INTEGER NOT NULL,
+      depth INTEGER NOT NULL,
+      height INTEGER NOT NULL,
+      tags TEXT NOT NULL DEFAULT '[]',
+      is_new INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL,
+      sort_order INTEGER NOT NULL DEFAULT 0
+    );
+    CREATE INDEX IF NOT EXISTS products_category_idx ON products(category_id);
+
+    CREATE TABLE IF NOT EXISTS product_variants (
+      id TEXT PRIMARY KEY,
+      product_id TEXT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+      name TEXT NOT NULL,
+      color_hex TEXT NOT NULL,
+      price_delta INTEGER NOT NULL DEFAULT 0,
+      in_stock INTEGER NOT NULL DEFAULT 1,
+      stock INTEGER NOT NULL DEFAULT 0,
+      sort_order INTEGER NOT NULL DEFAULT 0
+    );
+    CREATE INDEX IF NOT EXISTS product_variants_product_idx ON product_variants(product_id);
+
+    CREATE TABLE IF NOT EXISTS product_images (
+      id TEXT PRIMARY KEY,
+      product_id TEXT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+      url TEXT NOT NULL,
+      alt TEXT NOT NULL DEFAULT '',
+      sort_order INTEGER NOT NULL DEFAULT 0
+    );
+    CREATE INDEX IF NOT EXISTS product_images_product_idx ON product_images(product_id);
+
+    CREATE TABLE IF NOT EXISTS promotions (
+      id TEXT PRIMARY KEY,
+      slug TEXT NOT NULL UNIQUE,
+      title TEXT NOT NULL,
+      description TEXT NOT NULL,
+      badge TEXT NOT NULL DEFAULT '',
+      discount_label TEXT NOT NULL DEFAULT '',
+      terms TEXT NOT NULL DEFAULT '',
+      active INTEGER NOT NULL DEFAULT 1,
+      sort_order INTEGER NOT NULL DEFAULT 0,
+      starts_at TEXT,
+      ends_at TEXT
+    );
+
+    CREATE TABLE IF NOT EXISTS orders (
+      id TEXT PRIMARY KEY,
+      order_number TEXT NOT NULL UNIQUE,
+      user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+      customer TEXT NOT NULL,
+      delivery TEXT NOT NULL,
+      payment TEXT NOT NULL,
+      comment TEXT NOT NULL DEFAULT '',
+      items TEXT NOT NULL,
+      promo TEXT,
+      subtotal INTEGER NOT NULL,
+      discount INTEGER NOT NULL DEFAULT 0,
+      shipping INTEGER NOT NULL DEFAULT 0,
+      services INTEGER NOT NULL DEFAULT 0,
+      total INTEGER NOT NULL,
+      status TEXT NOT NULL DEFAULT 'new',
+      created_at INTEGER NOT NULL DEFAULT (strftime('%s','now') * 1000)
+    );
+    CREATE INDEX IF NOT EXISTS orders_user_idx ON orders(user_id);
+
+    CREATE TABLE IF NOT EXISTS order_items (
+      id TEXT PRIMARY KEY,
+      order_id TEXT NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+      product_id TEXT NOT NULL,
+      variant_id TEXT NOT NULL,
+      name TEXT NOT NULL,
+      variant_name TEXT NOT NULL,
+      qty INTEGER NOT NULL,
+      price_kopecks INTEGER NOT NULL,
+      sum_kopecks INTEGER NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS order_items_order_idx ON order_items(order_id);
+
+    CREATE TABLE IF NOT EXISTS subscribers (
+      email TEXT PRIMARY KEY,
+      created_at INTEGER NOT NULL DEFAULT (strftime('%s','now') * 1000)
+    );
+  `);
+}
+
+async function seedCatalog() {
+  await db
+    .insert(schema.categories)
+    .values(
+      CATEGORIES.map((category, index) => ({
+        id: category.id,
+        name: category.name,
+        slug: category.id,
+        description: category.description,
+        image: category.image,
+        sortOrder: index,
+      }))
+    )
+    .onConflictDoNothing();
+
+  await db
+    .insert(schema.products)
+    .values(
+      PRODUCTS.map((product) => ({
+        id: product.id,
+        slug: product.slug,
+        categoryId: product.category,
+        name: product.name,
+        priceKopecks: product.priceKopecks,
+        oldPriceKopecks: product.oldPriceKopecks ?? null,
+        description: product.description,
+        composition: product.composition,
+        care: product.care,
+        width: product.dimensions.width,
+        depth: product.dimensions.depth,
+        height: product.dimensions.height,
+        tags: JSON.stringify(product.tags),
+        isNew: product.isNew ?? false,
+        createdAt: product.createdAt,
+        sortOrder: product.order,
+      }))
+    )
+    .onConflictDoNothing();
+
+  const variantRows = PRODUCTS.flatMap((product) =>
+    product.variants.map((variant, index) => ({
+      id: `${product.id}:${variant.id}`,
+      productId: product.id,
+      name: variant.name,
+      colorHex: variant.colorHex,
+      priceDelta: variant.priceDelta,
+      inStock: variant.inStock,
+      stock: variant.stock ?? (variant.inStock ? 1 : 0),
+      sortOrder: index,
+    }))
+  );
+  await db.insert(schema.productVariants).values(variantRows).onConflictDoNothing();
+
+  const imageRows = PRODUCTS.flatMap((product) =>
+    product.images.map((url, index) => ({
+      id: `${product.id}:${index}`,
+      productId: product.id,
+      url,
+      alt: product.imageAlts[index] ?? product.name,
+      sortOrder: index,
+    }))
+  );
+  await db.insert(schema.productImages).values(imageRows).onConflictDoNothing();
+
+  await db.insert(schema.promotions).values(PROMOTIONS).onConflictDoNothing();
+}
+
+/** Идемпотентная инициализация SQLite и начального каталога. */
+export function ensureDatabase(): Promise<void> {
+  if (!ready) {
+    ready = (async () => {
+      await createTables();
+      await seedCatalog();
+    })().catch((error) => {
+      ready = null;
+      throw error;
+    });
+  }
+  return ready;
+}

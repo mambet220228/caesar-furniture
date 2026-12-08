@@ -47,7 +47,7 @@ export function NewsletterForm({ compact = false }: { compact?: boolean }) {
   if (done) {
     return (
       <div className="rounded-xl border border-gold/30 bg-gold/5 p-4 text-sm text-gold-2" role="status">
-        Вы в списке. Демонстрационный режим: письма отправляться не будут.
+        Спасибо! Ваша подписка сохранена.
       </div>
     );
   }
@@ -90,7 +90,7 @@ export function NewsletterForm({ compact = false }: { compact?: boolean }) {
         </p>
       ) : (
         <p className="mt-2 text-[0.72rem] leading-relaxed text-mute">
-          Добровольная подписка. В демо-режиме письма не отправляются.
+          Добровольная подписка на новости бренда и новые коллекции.
         </p>
       )}
     </form>

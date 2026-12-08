@@ -1,14 +1,15 @@
-import { db } from "@/db";
-import { sql } from "drizzle-orm";
+import { client, ensureDatabase } from "@/db";
 
+export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  if (!db) return Response.json({ ok: true, database: "not_configured" });
   try {
-    await db.execute(sql`select 1`);
-    return Response.json({ ok: true, database: "connected" });
-  } catch {
+    await ensureDatabase();
+    await client.execute("SELECT 1");
+    return Response.json({ ok: true, database: "sqlite_connected" });
+  } catch (error) {
+    console.error("health", error);
     return Response.json({ ok: false, database: "unavailable" }, { status: 500 });
   }
 }

@@ -46,14 +46,7 @@ if not exist "%NODE_EXE%" (
   exit /b 1
 )
 
-if not exist "%APP_DIR%\server.js" (
-  if not exist "%APP_ARCHIVE%" (
-    echo [ERROR] app.tar is missing.
-    echo Extract ALL files from caesar-furniture.zip.
-    echo.
-    pause
-    exit /b 1
-  )
+if exist "%APP_ARCHIVE%" (
   where tar >nul 2>nul
   if errorlevel 1 (
     echo [ERROR] Windows tar is not available.
@@ -63,9 +56,17 @@ if not exist "%APP_DIR%\server.js" (
     exit /b 1
   )
   if not exist "%APP_DIR%" mkdir "%APP_DIR%"
-  echo [2/4] Extracting the application...
+  echo [2/4] Extracting or updating the application...
   tar -xf "%APP_ARCHIVE%" -C "%APP_DIR%"
   if errorlevel 1 goto :extracterror
+) else (
+  if not exist "%APP_DIR%\server.js" (
+    echo [ERROR] app.tar and app\server.js are missing.
+    echo Extract ALL files from caesar-furniture.zip.
+    echo.
+    pause
+    exit /b 1
+  )
 )
 
 if not exist "%APP_DIR%\server.js" (

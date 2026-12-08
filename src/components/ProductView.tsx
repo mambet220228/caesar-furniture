@@ -9,7 +9,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Heart,
-  ImagePlus,
   RefreshCcw,
   Ruler,
   ShoppingBag,
@@ -18,7 +17,6 @@ import {
   ZoomIn,
 } from "lucide-react";
 import { Dialog } from "@/components/ui/Dialog";
-import { RoomFittingModal } from "@/components/RoomFittingModal";
 import { SizeGuide } from "@/components/SizeGuide";
 import { useCart, useFavorites, useRecent, useToast } from "@/components/providers";
 import {
@@ -136,7 +134,6 @@ export function ProductView({
   const [error, setError] = useState<string | null>(null);
   const [lightbox, setLightbox] = useState(false);
   const [sizeGuide, setSizeGuide] = useState(false);
-  const [roomOpen, setRoomOpen] = useState(false);
 
   const stripRef = useRef<HTMLDivElement | null>(null);
   const variantGroupRef = useRef<HTMLDivElement | null>(null);
@@ -422,15 +419,6 @@ export function ProductView({
           </button>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setRoomOpen(true)}
-          className="btn btn-ghost mt-3 w-full !py-4"
-        >
-          <ImagePlus className="h-[18px] w-[18px] text-gold" aria-hidden />
-          Примерить в комнате
-        </button>
-
         <div className="mt-6 space-y-2.5 rounded-2xl border border-line/70 bg-lift/50 p-4 text-[0.83rem] text-mute">
           <p className="flex items-center gap-2.5">
             <Truck className="h-4 w-4 shrink-0 text-gold" aria-hidden />
@@ -466,9 +454,9 @@ export function ProductView({
               body: (
                 <>
                   <p>
-                    Демонстрационные условия: курьерская доставка по России — 500 ₽, бесплатно при
-                    заказе от 10 000 ₽. Самовывоз из демо-шоурума — бесплатно. Подъём на этаж —
-                    1 500 ₽ за изделие, сборка — 10% от стоимости товаров после скидки.
+                    Курьерская доставка по России — 500 ₽, бесплатно при
+                    заказе от 10 000 ₽. Самовывоз из шоурума в Мытищах — бесплатно. Подъём на этаж —
+                    1 500 ₽ за изделие, бесплатно от 150 000 ₽; сборка — 10% от стоимости товаров после скидки.
                   </p>
                   <p className="mt-2">
                     <Link href="/delivery" className="font-medium text-gold-2 underline underline-offset-2">
@@ -507,9 +495,6 @@ export function ProductView({
         onClose={() => setLightbox(false)}
       />
       <SizeGuide product={product} open={sizeGuide} onClose={() => setSizeGuide(false)} />
-      {roomOpen ? (
-        <RoomFittingModal product={product} open onClose={() => setRoomOpen(false)} />
-      ) : null}
       {children}
     </div>
   );

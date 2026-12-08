@@ -4,9 +4,8 @@
 
 import Link from "next/link";
 import { useEffect, useId, useState } from "react";
-import { ArrowRight, ImagePlus, ShoppingBag, X } from "lucide-react";
+import { ArrowRight, ShoppingBag, X } from "lucide-react";
 import { Dialog } from "@/components/ui/Dialog";
-import { RoomFittingModal } from "@/components/RoomFittingModal";
 import {
   dimensionsLabel,
   priceForVariant,
@@ -31,7 +30,6 @@ export function QuickView({
   const toast = useToast();
   const firstAvailable = product.variants.find((v) => v.inStock) ?? product.variants[0];
   const [variantId, setVariantId] = useState(firstAvailable.id);
-  const [roomOpen, setRoomOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const titleId = useId();
   const errId = useId();
@@ -141,17 +139,6 @@ export function QuickView({
                 <ShoppingBag className="h-4 w-4" aria-hidden />
                 {variant.inStock ? "В корзину" : "Нет в наличии"}
               </button>
-              <button
-                type="button"
-                onClick={() => {
-                  onClose();
-                  setRoomOpen(true);
-                }}
-                className="btn btn-ghost mt-2 w-full"
-              >
-                <ImagePlus className="h-4 w-4 text-gold" aria-hidden />
-                Примерить в комнате
-              </button>
               <Link
                 href={`/product/${product.slug}`}
                 onClick={onClose}
@@ -164,9 +151,6 @@ export function QuickView({
           </div>
         </div>
       </Dialog>
-      {roomOpen ? (
-        <RoomFittingModal product={product} open onClose={() => setRoomOpen(false)} />
-      ) : null}
     </>
   );
 }

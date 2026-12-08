@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { DemoBanner, InfoSection, PageHeader } from "@/components/Static";
+import { InfoSection, Notice, PageHeader } from "@/components/Static";
+import { COMPANY } from "@/lib/company";
 
 export const metadata: Metadata = {
   title: "Возврат и обмен",
-  description: "Демонстрационные условия возврата и обмена мебели CAESAR FURNITURE.",
+  description: "Условия возврата и обмена мебели CAESAR FURNITURE.",
 };
 
 export default function ReturnsPage() {
@@ -14,47 +15,49 @@ export default function ReturnsPage() {
       <PageHeader
         eyebrow="Покупателям"
         title="Возврат и обмен"
-        description="14 дней на решение — без объяснения причин. Условия демонстрационные."
+        description="Если модель или отделка не подошли, свяжитесь с нами: поможем оформить обмен или возврат в соответствии с условиями покупки."
       />
-      <DemoBanner />
+      <Notice>
+        Перед отправкой мебели сохраните упаковку, комплектующие и документы. Актуальные условия по
+        конкретному заказу менеджер уточнит по телефону {COMPANY.phones[0].display}.
+      </Notice>
 
       <div className="grid gap-4 lg:grid-cols-2">
         <InfoSection title="Условия возврата">
           <ul className="space-y-2.5">
             {[
-              "14 календарных дней с момента получения заказа.",
               "Мебель не была в использовании, сохранены товарный вид и упаковка.",
               "Нет следов сборки, царапин, пятен и механических повреждений.",
               "Комплектующие, фурнитура и документы находятся в наличии.",
-              "Чек или номер заказа достаточно назвать по телефону или почте.",
-            ].map((t, i) => (
-              <li key={i} className="flex gap-3">
+              "Для начала процедуры назовите номер заказа по телефону или почте.",
+            ].map((text) => (
+              <li key={text} className="flex gap-3">
                 <span className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-gold" aria-hidden />
-                <span>{t}</span>
+                <span>{text}</span>
               </li>
             ))}
           </ul>
           <p className="mt-4">
-            Деньги возвращаем тем же способом, которым была совершена оплата, — в демонстрационных
-            условиях это до 10 рабочих дней.
+            Срок и способ возврата зависят от состояния изделия и условий покупки. Менеджер
+            согласует дату обратной доставки и порядок расчёта.
           </p>
         </InfoSection>
 
         <InfoSection title="Обмен модели или отделки">
           <p>
-            Если модель или отделка не подошли, оформим обмен при наличии на складе. Первая пересылка
-            при обмене — за наш счёт (демо-условие).
+            Если модель или отделка не подошли, оформим обмен при наличии на складе. Возможность
+            бесплатной пересылки согласуем индивидуально.
           </p>
           <ul className="mt-4 space-y-3">
             {[
-              "Напишите на hello@caesarshop.example или позвоните (контакты демонстрационные).",
+              `Позвоните ${COMPANY.phones[0].display} или напишите на ${COMPANY.email}.`,
               "Назовите номер заказа и желаемую модель или отделку.",
               "Согласуйте дату обратной доставки и состояние упаковки.",
-              "Получите замену или возврат денег.",
-            ].map((step, i) => (
-              <li key={i} className="flex gap-3">
+              "Получите замену или возврат денег в согласованный срок.",
+            ].map((step, index) => (
+              <li key={step} className="flex gap-3">
                 <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-gold/40 text-xs font-bold text-gold-2">
-                  {i + 1}
+                  {index + 1}
                 </span>
                 <span>{step}</span>
               </li>
@@ -64,16 +67,16 @@ export default function ReturnsPage() {
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <InfoSection title="Когда забираем сами">
+        <InfoSection title="Если обнаружен дефект">
           <p>
-            В демо-условиях при браке или ошибке комплектации мы оплачиваем обратную доставку
-            полностью и извиняемся скидкой на следующий заказ.
+            При браке или ошибке комплектации мы организуем обратную доставку и поможем с заменой.
+            Сфотографируйте повреждение и упаковку, затем свяжитесь с менеджером.
           </p>
         </InfoSection>
-        <InfoSection title="Когда доставку оплачивает покупатель">
+        <InfoSection title="Если передумали">
           <p>
-            Возврат без дефектов (не подошёл цвет, масштаб, передумали) в демо-условиях отправляется
-            за счёт покупателя, кроме первого обмена модели или отделки.
+            Возврат без дефектов возможен при сохранении товарного вида и комплектации. Стоимость
+            обратной доставки согласуем до отправки изделия.
           </p>
         </InfoSection>
       </div>

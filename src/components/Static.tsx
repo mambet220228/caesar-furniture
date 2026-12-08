@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { AlertTriangle } from "lucide-react";
+import { Info } from "lucide-react";
 
 export function PageHeader({
   eyebrow,
@@ -21,16 +21,16 @@ export function PageHeader({
   );
 }
 
-export function DemoBanner({ children }: { children?: ReactNode }) {
+export function Notice({ children }: { children?: ReactNode }) {
   return (
     <div
       className="mb-8 flex items-start gap-3 rounded-2xl border border-gold/30 bg-gold/5 p-4 text-sm leading-relaxed text-gold-2/95"
       role="note"
     >
-      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+      <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
       <p>
         {children ??
-          "Демонстрационные условия: при запуске настоящего магазина все сроки, тарифы и реквизиты нужно будет заменить на реальные."}
+          "Актуальные сроки, тарифы и наличие уточняйте у менеджера перед оформлением заказа."}
       </p>
     </div>
   );

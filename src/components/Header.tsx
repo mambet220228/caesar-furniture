@@ -5,17 +5,19 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Heart, Menu, Search, ShoppingBag, X } from "lucide-react";
+import { Heart, Menu, Search, ShoppingBag, UserRound, X } from "lucide-react";
 import { useCart, useFavorites } from "@/components/providers";
 import { Dialog } from "@/components/ui/Dialog";
 import { Monogram } from "@/components/Monogram";
 import { SearchOverlay } from "@/components/SearchOverlay";
 import { CATEGORIES } from "@/lib/products";
+import { COMPANY } from "@/lib/company";
 
 const NAV = [
   { href: "/catalog", label: "Каталог" },
   { href: "/catalog?new=1", label: "Новинки" },
   { href: "/delivery", label: "Доставка" },
+  { href: "/promotions", label: "Акции" },
   { href: "/about", label: "О бренде" },
   { href: "/contacts", label: "Контакты" },
 ];
@@ -36,10 +38,26 @@ export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [userName, setUserName] = useState<string | null>(null);
 
   useEffect(() => {
     setMenuOpen(false);
     setSearchOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then((response) => response.json())
+      .then((data: { user?: { fullName?: string } | null }) => {
+        if (active) setUserName(data.user?.fullName ?? null);
+      })
+      .catch(() => {
+        if (active) setUserName(null);
+      });
+    return () => {
+      active = false;
+    };
   }, [pathname]);
 
   useEffect(() => {
@@ -115,6 +133,14 @@ export function Header() {
           </nav>
 
           <div className="ml-auto flex items-center gap-0.5 sm:gap-1">
+            <Link
+              href="/account"
+              className={iconBtn}
+              aria-label={userName ? `Личный кабинет: ${userName}` : "Войти в личный кабинет"}
+              title={userName ? `Личный кабинет: ${userName}` : "Войти"}
+            >
+              <UserRound className="h-5 w-5" aria-hidden />
+            </Link>
             <button
               type="button"
               className={iconBtn}
@@ -171,6 +197,13 @@ export function Header() {
                 </li>
               ))}
             </ul>
+            <Link
+              href="/account"
+              className="mt-3 flex items-center gap-2 rounded-lg border border-gold/30 bg-gold/5 px-3 py-3 text-sm font-semibold text-gold-2 transition hover:bg-gold/10"
+            >
+              <UserRound className="h-4 w-4" aria-hidden />
+              {userName ? "Личный кабинет" : "Войти / Зарегистрироваться"}
+            </Link>
             <hr className="gold-hr my-6" />
             <p className="label px-3">Категории</p>
             <ul className="space-y-0.5">
@@ -188,7 +221,7 @@ export function Header() {
           </nav>
           <div className="border-t border-line px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
             <p className="text-xs leading-relaxed text-mute">
-              Демонстрационный магазин: ассортимент и условия показаны для примера.
+              {COMPANY.shortAddress} · {COMPANY.hours}
             </p>
           </div>
         </div>

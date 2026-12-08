@@ -2,18 +2,20 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CreditCard, MapPin, PackageCheck, Truck, Wrench } from "lucide-react";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { DemoBanner, InfoSection, PageHeader } from "@/components/Static";
+import { InfoSection, Notice, PageHeader } from "@/components/Static";
 import { formatKopecks } from "@/lib/money";
+import { COMPANY } from "@/lib/company";
 import {
   ASSEMBLY_RATE,
   COURIER_COST_KOPECKS,
+  FREE_LIFT_THRESHOLD,
   FREE_SHIPPING_THRESHOLD,
   LIFT_COST_PER_ITEM_KOPECKS,
 } from "@/lib/pricing";
 
 export const metadata: Metadata = {
   title: "Доставка и оплата",
-  description: "Демонстрационные условия доставки мебели, подъёма, сборки и оплаты CAESAR FURNITURE.",
+  description: "Доставка мебели CAESAR FURNITURE, подъём на этаж, сборка, самовывоз и оплата.",
 };
 
 export default function DeliveryPage() {
@@ -23,9 +25,9 @@ export default function DeliveryPage() {
       <PageHeader
         eyebrow="Покупателям"
         title="Доставка, подъём и сборка"
-        description="Мебель требует аккуратной логистики. Ниже — демонстрационные условия без привязки к реальной службе доставки."
+        description="Доставим мебель по России, поднимем на этаж и соберём её в удобное время. Самовывоз из шоурума в Мытищах — бесплатно."
       />
-      <DemoBanner />
+      <Notice />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {[
@@ -33,19 +35,19 @@ export default function DeliveryPage() {
             icon: Truck,
             title: "Курьер по России",
             price: `${formatKopecks(COURIER_COST_KOPECKS)} · бесплатно от ${formatKopecks(FREE_SHIPPING_THRESHOLD)}`,
-            text: "Демонстрационные сроки: 3–7 дней по Москве, 7–14 дней по России. Перед доставкой согласуем габариты подъезда, лифта и удобное время.",
+            text: "Ориентировочные сроки: 3–7 дней по Москве, 7–14 дней по России. Перед доставкой согласуем габариты подъезда, лифта и удобное время.",
           },
           {
             icon: MapPin,
             title: "Самовывоз",
             price: "Бесплатно",
-            text: "Демо-шоурум CAESAR FURNITURE. Адрес и график появятся при настоящем запуске.",
+            text: `Самовывоз из шоурума CAESAR FURNITURE: ${COMPANY.address}. ${COMPANY.hours}.`,
           },
           {
             icon: CreditCard,
             title: "Оплата",
-            price: "При получении или онлайн (демо)",
-            text: "Наличные или карта при вручении. Онлайн-оплата показана в демо-режиме — деньги не списываются.",
+            price: "При получении",
+            text: "Наличные или карта при вручении заказа. Онлайн-оплата пока не подключена, поэтому деньги на сайте не списываются.",
           },
         ].map((c) => (
           <div key={c.title} className="card p-6">
@@ -63,7 +65,7 @@ export default function DeliveryPage() {
         <InfoSection title="Подъём на этаж">
           <p className="flex items-center gap-2 text-gold-2">
             <Truck className="h-4 w-4" aria-hidden />
-            {formatKopecks(LIFT_COST_PER_ITEM_KOPECKS)} за каждое изделие
+            {formatKopecks(LIFT_COST_PER_ITEM_KOPECKS)} за изделие · бесплатно от {formatKopecks(FREE_LIFT_THRESHOLD)}
           </p>
           <p className="mt-3">
             Услуга добавляется в оформлении заказа при курьерской доставке. В стоимость входит
@@ -88,7 +90,7 @@ export default function DeliveryPage() {
           <ol className="space-y-3">
             {[
               "Вы выбираете модель, отделку и дополнительные услуги на сайте.",
-              "Менеджер подтверждает заказ и уточняет доступность подъезда, лифта и места установки (в демо-режиме шаг пропускается).",
+              "Менеджер подтверждает заказ и уточняет доступность подъезда, лифта и места установки.",
               "Мебель передаётся в доставку с защитной упаковкой.",
               "Вы проверяете комплектацию, при необходимости выполняется подъём и сборка.",
             ].map((step, i) => (
@@ -104,8 +106,8 @@ export default function DeliveryPage() {
         <InfoSection title="Проверка габаритов">
           <p>
             Откройте схему в карточке товара: она сравнивает ширину, глубину и высоту с ростом
-            человека и дверным проёмом 80 × 200 см. Функция «Примерить в комнате» помогает оценить
-            масштаб визуально, но не заменяет измерения.
+            человека и дверным проёмом 80 × 200 см. Это помогает оценить масштаб, но не заменяет
+            измерения помещения и проёмов.
           </p>
           <p className="mt-3">
             Если изделие не помещается в проём, уточните возможность разборки, снятия ножек или

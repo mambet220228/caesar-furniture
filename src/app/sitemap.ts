@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 import { CATEGORIES, PRODUCTS } from "@/lib/products";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const url = process.env.SITE_URL ?? "http://localhost:3000";
-  const staticRoutes = ["", "/catalog", "/delivery", "/returns", "/about", "/contacts"];
+  const url = process.env.SITE_URL ?? "http://127.0.0.1:3000";
+  const staticRoutes = ["", "/catalog", "/promotions", "/delivery", "/returns", "/about", "/contacts"];
 
   return [
     ...staticRoutes.map((r) => ({

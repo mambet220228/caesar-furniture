@@ -96,7 +96,7 @@ function PromoBlock() {
         </p>
       ) : (
         <p id="promo-hint" className="mt-2 text-[0.72rem] text-mute">
-          Демо-коды: CAESAR10 (−10% от 5 000 ₽), LAURUS500 (−500 ₽ от 3 000 ₽)
+          Промокоды: CAESAR10 (−10% от 5 000 ₽), LAURUS500 (−500 ₽ от 3 000 ₽)
         </p>
       )}
     </form>
@@ -253,7 +253,7 @@ export function CartView() {
           ) : (
             <p className="flex items-center gap-2 text-sm text-gold-2">
               <ShieldCheck className="h-4 w-4" aria-hidden />
-              Бесплатная курьерская доставка активна (демо-условие)
+              Бесплатная курьерская доставка активна
             </p>
           )}
         </div>

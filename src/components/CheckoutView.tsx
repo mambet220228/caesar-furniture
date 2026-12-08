@@ -21,11 +21,13 @@ import {
 } from "@/lib/products";
 import {
   ASSEMBLY_RATE,
+  FREE_LIFT_THRESHOLD,
   LIFT_COST_PER_ITEM_KOPECKS,
   SHOP_DEMO_NOTE,
   type DeliveryMethod,
 } from "@/lib/pricing";
 import { formatKopecks } from "@/lib/money";
+import { COMPANY } from "@/lib/company";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 export const LAST_ORDER_KEY = "caesar_last_order";
@@ -153,7 +155,7 @@ export function CheckoutView() {
       if (form.city.trim().length < 2) e.city = "Укажите город доставки";
       if (form.address.trim().length < 5) e.address = "Укажите улицу, дом и квартиру";
     }
-    if (!form.agree) e.agree = "Нужно согласие с демонстрационными условиями";
+    if (!form.agree) e.agree = "Нужно согласие с условиями обработки данных";
     return e;
   };
 
@@ -292,7 +294,7 @@ export function CheckoutView() {
                   autoComplete="email"
                   value={form.email}
                   onChange={(e) => set({ email: e.target.value })}
-                  placeholder="Для копии тестового заказа"
+                  placeholder="Для подтверждения заказа"
                   {...ariaErr("email")}
                 />
               </Field>
@@ -308,7 +310,7 @@ export function CheckoutView() {
           <div role="radiogroup" aria-label="Способ получения" className="mt-4 grid gap-3 sm:grid-cols-2">
             {([
               { id: "courier" as const, icon: Truck, title: "Курьер", note: "500 ₽ · бесплатно от 10 000 ₽" },
-              { id: "pickup" as const, icon: MapPin, title: "Самовывоз", note: "Бесплатно · демо-шоурум" },
+              { id: "pickup" as const, icon: MapPin, title: "Самовывоз", note: "Бесплатно · Мытищи" },
             ]).map((opt) => (
               <button
                 key={opt.id}
@@ -358,7 +360,7 @@ export function CheckoutView() {
             </div>
           ) : (
             <p className="mt-4 rounded-xl border border-line bg-lift/60 p-3.5 text-xs leading-relaxed text-mute">
-              Демо-шоурум CAESAR FURNITURE. Настоящий адрес появится при запуске магазина — сейчас это демонстрационный пункт выдачи.
+              Шоурум CAESAR FURNITURE: {COMPANY.address}. {COMPANY.hours}.
             </p>
           )}
         </section>
@@ -395,7 +397,7 @@ export function CheckoutView() {
             >
               <CreditCard className={`mt-0.5 h-5 w-5 shrink-0 ${form.payment === "online_demo" ? "text-gold" : "text-mute"}`} aria-hidden />
               <span>
-                <span className="block text-sm font-semibold text-bone">Онлайн — демонстрация</span>
+                <span className="block text-sm font-semibold text-bone">Онлайн — пока не подключено</span>
                 <span className="mt-0.5 block text-xs text-mute">
                   Платёжная система не подключена: деньги не спишутся, данные карты не нужны
                 </span>
@@ -423,7 +425,7 @@ export function CheckoutView() {
                 <span className="flex flex-wrap items-center justify-between gap-2 font-semibold text-bone">
                   Подъём на этаж
                   <span className="text-xs font-medium text-gold-2">
-                    {formatKopecks(LIFT_COST_PER_ITEM_KOPECKS)} / изделие
+                    {formatKopecks(LIFT_COST_PER_ITEM_KOPECKS)} / изделие · бесплатно от {formatKopecks(FREE_LIFT_THRESHOLD)}
                   </span>
                 </span>
                 <span className="mt-1 block text-xs leading-relaxed text-mute">
@@ -476,8 +478,7 @@ export function CheckoutView() {
                 {...ariaErr("agree")}
               />
               <span>
-                Согласен с демонстрационными условиями заказа: это тестовая покупка, заказ не передаётся
-                продавцу, оплата не списывается. *
+                Согласен с условиями обработки персональных данных и оформления заказа. *
               </span>
             </label>
             {errors.agree ? (
@@ -561,7 +562,7 @@ export function CheckoutView() {
               Оформляем…
             </>
           ) : (
-            <>Подтвердить тестовый заказ</>
+            <>Подтвердить заказ</>
           )}
         </button>
         <Link href="/cart" className="btn btn-quiet mt-2 w-full">

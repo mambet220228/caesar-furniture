@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" fill="none">
+  <defs>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0V48" stroke="#FFFFFF" stroke-opacity=".025"/>
+    </pattern>
+    <filter id="pinShadow" x="-80%" y="-80%" width="260%" height="260%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#000" flood-opacity=".55"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="720" fill="#17171B"/>
+  <rect width="1200" height="720" fill="url(#grid)"/>
+  <g fill="#202024" stroke="#2C2C34" stroke-width="2">
+    <rect x="54" y="70" width="250" height="150" rx="18"/>
+    <rect x="342" y="62" width="210" height="170" rx="18"/>
+    <rect x="590" y="54" width="230" height="178" rx="18"/>
+    <rect x="860" y="74" width="280" height="150" rx="18"/>
+    <rect x="66" y="430" width="230" height="170" rx="18"/>
+    <rect x="336" y="446" width="220" height="160" rx="18"/>
+    <rect x="596" y="430" width="220" height="180" rx="18"/>
+    <rect x="858" y="446" width="282" height="164" rx="18"/>
+  </g>
+  <g stroke-linecap="round">
+    <path d="M-40 302H1240" stroke="#0B0B0D" stroke-width="82"/>
+    <path d="M-40 302H1240" stroke="#34343B" stroke-width="66"/>
+    <path d="M-40 302H1240" stroke="#C8A45D" stroke-opacity=".28" stroke-width="2" stroke-dasharray="18 22"/>
+    <path d="M814 -40V760" stroke="#0B0B0D" stroke-width="94"/>
+    <path d="M814 -40V760" stroke="#34343B" stroke-width="78"/>
+    <path d="M814 -40V760" stroke="#C8A45D" stroke-opacity=".28" stroke-width="2" stroke-dasharray="18 22"/>
+    <path d="M-40 626H1240" stroke="#0B0B0D" stroke-width="54"/>
+    <path d="M-40 626H1240" stroke="#2C2C34" stroke-width="42"/>
+  </g>
+  <g font-family="Inter, Arial, sans-serif">
+    <text x="70" y="286" fill="#A6A19A" font-size="19" font-weight="700" letter-spacing="2">УЛИЦА ЩЕРБАКОВА</text>
+    <text x="842" y="250" fill="#A6A19A" font-size="17" font-weight="700" letter-spacing="1.5" transform="rotate(90 842 250)">НОВОМЫТИЩИНСКИЙ ПРОСПЕКТ</text>
+    <text x="70" y="614" fill="#77736D" font-size="16" font-weight="700" letter-spacing="2">УЛИЦА МИРА</text>
+    <text x="70" y="82" fill="#66625C" font-size="14">СХЕМА РАЙОНА · НЕ В МАСШТАБЕ</text>
+  </g>
+  <g transform="translate(178 302)">
+    <rect x="-92" y="-28" width="184" height="56" rx="28" fill="#0B0B0D" stroke="#7FB3A7" stroke-width="3"/>
+    <text x="0" y="6" text-anchor="middle" fill="#DCEBE7" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="700">ст. Тайнинская</text>
+  </g>
+  <path d="M260 302H650" stroke="#C8A45D" stroke-width="5" stroke-linecap="round" stroke-dasharray="10 12"/>
+  <path d="M632 288L652 302L632 316" stroke="#C8A45D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -10,6 +10,7 @@ import { formatKopecks } from "./money";
 export const FREE_SHIPPING_THRESHOLD = 1_000_000; // 10 000 ₽
 export const COURIER_COST_KOPECKS = 50_000; // 500 ₽
 export const LIFT_COST_PER_ITEM_KOPECKS = 150_000; // 1 500 ₽ за единицу мебели
+export const FREE_LIFT_THRESHOLD = 15_000_000; // 150 000 ₽ после скидки
 export const ASSEMBLY_RATE = 0.1; // 10% от стоимости товаров после скидки
 export type DeliveryMethod = "courier" | "pickup";
 
@@ -32,7 +33,7 @@ export interface Promo {
   description: string;
 }
 
-/** Демонстрационные промокоды. Правила честно применяются на сервере. */
+/** Промокоды магазина. Правила применяются на сервере. */
 export const PROMOS: Promo[] = [
   {
     code: "CAESAR10",
@@ -135,7 +136,7 @@ export function computeTotals(
       : Math.max(0, FREE_SHIPPING_THRESHOLD - payable);
 
   const lift =
-    services.lift && method === "courier"
+    services.lift && method === "courier" && payable < FREE_LIFT_THRESHOLD
       ? itemCount * LIFT_COST_PER_ITEM_KOPECKS
       : 0;
   const assembly = services.assembly ? Math.round(payable * ASSEMBLY_RATE) : 0;
@@ -157,6 +158,6 @@ export function computeTotals(
   };
 }
 
-/** Демо-свойства магазина, честно обозначенные как демонстрационные. */
+/** Заказ сохраняется в базе; платёжная система пока не подключена. */
 export const SHOP_DEMO_NOTE =
-  "Демонстрационный режим: заказ не передаётся продавцу, оплата не списывается.";
+  "Заказ сохраняется в базе магазина. Онлайн-оплата пока не подключена, поэтому деньги не списываются.";

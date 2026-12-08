@@ -1,41 +1,27 @@
 import { NextResponse } from "next/server";
+import { db, ensureDatabase } from "@/db";
+import { subscribers } from "@/db/schema";
 
 export const runtime = "nodejs";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export async function POST(req: Request) {
-  let body: Record<string, unknown>;
   try {
-    body = (await req.json()) as Record<string, unknown>;
-  } catch {
-    return NextResponse.json({ ok: false, error: "Некорректный запрос" }, { status: 400 });
-  }
+    const body = (await req.json()) as Record<string, unknown>;
+    const email = typeof body.email === "string" ? body.email.trim().toLowerCase().slice(0, 120) : "";
+    if (!EMAIL_RE.test(email)) {
+      return NextResponse.json({ ok: false, error: "Проверьте адрес почты" }, { status: 400 });
+    }
 
-  const email = typeof body.email === "string" ? body.email.trim().slice(0, 120) : "";
-  if (!EMAIL_RE.test(email)) {
-    return NextResponse.json({ ok: false, error: "Проверьте адрес почты" }, { status: 400 });
-  }
-
-  let persisted = false;
-  try {
-    const { pool } = await import("@/db");
-    if (!pool) throw new Error("database_not_configured");
-    await pool.query(`
-      CREATE TABLE IF NOT EXISTS demo_subscribers (
-        email TEXT PRIMARY KEY,
-        created_at TIMESTAMPTZ NOT NULL DEFAULT now()
-      )
-    `);
-    await pool.query(
-      "INSERT INTO demo_subscribers (email) VALUES ($1) ON CONFLICT (email) DO NOTHING",
-      [email.toLowerCase()]
+    await ensureDatabase();
+    await db.insert(subscribers).values({ email }).onConflictDoNothing();
+    return NextResponse.json({ ok: true, persisted: true });
+  } catch (error) {
+    console.error("newsletter", error);
+    return NextResponse.json(
+      { ok: false, error: "Не удалось сохранить подписку. Попробуйте позже." },
+      { status: 500 }
     );
-    persisted = true;
-  } catch {
-    persisted = false;
   }
-
-  // Честно: демонстрационная подписка, реальной рассылки нет.
-  return NextResponse.json({ ok: true, demo: true, persisted });
 }

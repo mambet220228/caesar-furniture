@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element -- local static assets keep the offline bundle simple */
 import Link from "next/link";
 import { ArrowRight, Gem, Home, RefreshCcw, Ruler, ShieldCheck, Truck } from "lucide-react";
 import { Intro } from "@/components/Intro";
@@ -6,6 +7,7 @@ import { ProductCard } from "@/components/ProductCard";
 import { RecentlyViewed } from "@/components/RecentlyViewed";
 import { NewsletterForm } from "@/components/NewsletterForm";
 import { CATEGORIES, PRODUCTS, productsByCategory } from "@/lib/products";
+import { PROMOTIONS } from "@/lib/promotions";
 
 const FEATURED_IDS = ["sofa-imperator", "armchair-senat", "table-pretor", "floor-lamp-legion"];
 
@@ -168,6 +170,48 @@ export default function HomePage() {
           {newest.map((p, i) => (
             <Reveal key={p.id} delay={i * 70}>
               <ProductCard product={p} priority />
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      {/* ------------------------------ АКЦИИ ------------------------------ */}
+      <section className="container-app mt-16 lg:mt-24" aria-labelledby="sec-promo">
+        <Reveal>
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <p className="eyebrow mb-2">Выгодные условия</p>
+              <h2 id="sec-promo" className="h-display text-[clamp(1.5rem,3.4vw,2.1rem)]">
+                Акции месяца
+              </h2>
+            </div>
+            <Link
+              href="/promotions"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-mute transition hover:text-gold-2"
+            >
+              Все акции
+              <ArrowRight className="h-4 w-4" aria-hidden />
+            </Link>
+          </div>
+        </Reveal>
+        <div className="mt-6 grid gap-4 md:grid-cols-3">
+          {PROMOTIONS.filter((promo) => promo.active).map((promo, i) => (
+            <Reveal key={promo.id} delay={i * 70}>
+              <article className="card flex h-full flex-col p-6">
+                <span className="w-fit rounded-full bg-gold px-3 py-1 text-[0.65rem] font-bold uppercase tracking-[0.14em] text-void">
+                  {promo.badge}
+                </span>
+                <h3 className="mt-5 font-display text-xl font-bold leading-tight text-bone">{promo.title}</h3>
+                <p className="mt-3 text-sm leading-relaxed text-mute">{promo.description}</p>
+                <p className="mt-4 text-xs font-semibold text-gold-2">{promo.discountLabel}</p>
+                <Link
+                  href="/promotions"
+                  className="mt-auto inline-flex items-center gap-1.5 pt-5 text-xs font-semibold uppercase tracking-[0.12em] text-gold transition hover:text-gold-2"
+                >
+                  Условия акции
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+                </Link>
+              </article>
             </Reveal>
           ))}
         </div>

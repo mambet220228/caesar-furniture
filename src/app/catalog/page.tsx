@@ -6,7 +6,7 @@ import { CatalogView } from "@/components/CatalogView";
 export const metadata: Metadata = {
   title: "Каталог",
   description:
-    "Весь ассортимент CAESAR FURNITURE: диваны, кресла, столы, свет и декор. Демонстрационный каталог.",
+    "Каталог CAESAR FURNITURE: диваны, кресла, столы, свет и декор с галереей, размерами и вариантами отделки.",
 };
 
 function CatalogFallback() {
