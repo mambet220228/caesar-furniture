@@ -24,9 +24,7 @@ Production-сборка:
 
 ```bash
 npm run build
-rm -rf .next/standalone/public .next/standalone/.next/static
-cp -a public .next/standalone/public
-cp -a .next/static .next/standalone/.next/static
+npm run prepare:standalone
 NODE_ENV=production node .next/standalone/server.js
 ```
 
