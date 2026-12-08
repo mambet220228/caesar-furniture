@@ -13,15 +13,18 @@
 
 Если браузер показывает `ERR_CONNECTION_REFUSED`, открой именно `http://127.0.0.1:3000` и не закрывай чёрное окно `START.bat`.
 
-Offline-версия находится в папках `caesar-offline` и `offline-runtime`. Для разработки из исходников по-прежнему можно использовать `npm install` и `npm run dev`.
+В offline-архиве `START.bat` автоматически распаковывает `node.tar` и `app.tar` в текущую папку. Если распаковка заблокирована, можно сделать это вручную. Для разработки из исходников по-прежнему можно использовать `npm install` и `npm run dev`.
 
 ### Вручную
 
 ```bash
 npm install
 npm run dev        # разработка → http://localhost:3000
-# или продакшн:
-npm run build && npm run start
+# или standalone-сборка:
+npm run build
+cp -r public .next/standalone/public
+cp -r .next/static .next/standalone/.next/static
+node .next/standalone/server.js
 ```
 
 Проверка проекта:

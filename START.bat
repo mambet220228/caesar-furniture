@@ -6,8 +6,10 @@ title CAESAR FURNITURE
 set "PORT=3000"
 set "HOSTNAME=0.0.0.0"
 set "NODE_ENV=production"
-set "NODE_EXE=%~dp0offline-runtime\node\node.exe"
-set "APP_DIR=%~dp0caesar-offline"
+set "NODE_EXE=%~dp0node.exe"
+set "NODE_ARCHIVE=%~dp0node.tar"
+set "APP_DIR=%~dp0app"
+set "APP_ARCHIVE=%~dp0app.tar"
 
 echo ============================================
 echo  CAESAR FURNITURE - offline launch
@@ -15,28 +17,71 @@ echo ============================================
 echo.
 
 if not exist "%NODE_EXE%" (
-  echo [ERROR] Offline Node.js runtime is missing.
-  echo Re-extract the complete caesar-furniture.zip archive.
-  echo Do not move node.exe or delete the offline-runtime folder.
+  if not exist "%NODE_ARCHIVE%" (
+    echo [ERROR] node.exe and node.tar are missing.
+    echo Extract ALL files from caesar-furniture.zip.
+    echo.
+    pause
+    exit /b 1
+  )
+  where tar >nul 2>nul
+  if errorlevel 1 (
+    echo [ERROR] Windows tar is not available.
+    echo Extract node.exe from node.tar into this folder manually with 7-Zip.
+    echo.
+    pause
+    exit /b 1
+  )
+  echo [1/4] Extracting portable Node.js...
+  tar -xf "%NODE_ARCHIVE%" -C "%~dp0"
+  if errorlevel 1 goto :extracterror
+)
+
+if not exist "%NODE_EXE%" (
+  echo [ERROR] node.exe is still missing after extraction.
+  echo Windows Defender may have blocked it.
+  echo Extract node.exe from node.tar manually with 7-Zip and allow it to run.
   echo.
   pause
   exit /b 1
 )
 
 if not exist "%APP_DIR%\server.js" (
-  echo [ERROR] Offline application files are missing.
-  echo Re-extract the complete caesar-furniture.zip archive.
+  if not exist "%APP_ARCHIVE%" (
+    echo [ERROR] app.tar is missing.
+    echo Extract ALL files from caesar-furniture.zip.
+    echo.
+    pause
+    exit /b 1
+  )
+  where tar >nul 2>nul
+  if errorlevel 1 (
+    echo [ERROR] Windows tar is not available.
+    echo Extract app.tar into the "app" folder manually with 7-Zip.
+    echo.
+    pause
+    exit /b 1
+  )
+  if not exist "%APP_DIR%" mkdir "%APP_DIR%"
+  echo [2/4] Extracting the application...
+  tar -xf "%APP_ARCHIVE%" -C "%APP_DIR%"
+  if errorlevel 1 goto :extracterror
+)
+
+if not exist "%APP_DIR%\server.js" (
+  echo [ERROR] app\server.js is still missing after extraction.
+  echo Extract app.tar into the "app" folder manually with 7-Zip.
   echo.
   pause
   exit /b 1
 )
 
-echo [1/3] Checking portable Node.js...
+echo [3/4] Checking portable Node.js...
 "%NODE_EXE%" --version
 if errorlevel 1 (
   echo [ERROR] node.exe cannot start.
   echo Windows Defender may have blocked the file.
-  echo Re-extract the archive and allow node.exe to run.
+  echo Extract node.exe from node.tar manually with 7-Zip and allow it to run.
   echo.
   pause
   exit /b 1
@@ -52,7 +97,7 @@ if not errorlevel 1 (
   exit /b 0
 )
 
-echo [2/3] Starting the production server...
+echo [4/4] Starting the production server...
 echo The browser will open automatically in a few seconds.
 echo Keep this window open while using the site.
 echo.
@@ -71,8 +116,14 @@ echo  1. Keep this window open.
 echo  2. Wait 5 seconds and refresh the browser.
 echo  3. Open http://127.0.0.1:%PORT% manually.
 echo.
-echo If the window closed immediately, run START.bat again
-echo and read the message above.
-echo.
 pause
 exit /b %EXIT_CODE%
+
+:extracterror
+echo.
+echo [ERROR] Extraction failed.
+echo Close programs using this folder and run START.bat again.
+echo If the problem remains, extract node.tar and app.tar manually.
+echo.
+pause
+exit /b 1
