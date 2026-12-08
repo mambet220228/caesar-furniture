@@ -2,24 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { desc, eq } from "drizzle-orm";
-import { ArrowRight, Mail, Phone, UserRound } from "lucide-react";
+import { ArrowRight, LayoutDashboard, Mail, Phone, UserRound } from "lucide-react";
 import { db, ensureDatabase } from "@/db";
 import { orders } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 import { LogoutButton } from "@/components/LogoutButton";
 import { formatKopecks } from "@/lib/money";
+import { orderStatusLabel } from "@/lib/order-status";
 
 export const metadata: Metadata = { title: "Личный кабинет" };
 export const dynamic = "force-dynamic";
-
-const ORDER_STATUS: Record<string, string> = {
-  new: "новый",
-  confirmed: "подтверждён",
-  assembling: "собирается",
-  delivering: "доставляется",
-  completed: "выполнен",
-  cancelled: "отменён",
-};
 
 export default async function AccountPage() {
   const user = await getCurrentUser();
@@ -69,7 +61,13 @@ export default async function AccountPage() {
               </div>
             </div>
           </dl>
-          <Link href="/catalog" className="btn btn-ghost mt-6 w-full !min-h-11 !text-[0.66rem]">
+          {user.role === "admin" ? (
+            <Link href="/admin" className="btn btn-gold mt-3 w-full !min-h-11 !text-[0.66rem]">
+              <LayoutDashboard className="h-4 w-4" aria-hidden />
+              Открыть админ-панель
+            </Link>
+          ) : null}
+          <Link href="/catalog" className="btn btn-ghost mt-3 w-full !min-h-11 !text-[0.66rem]">
             Перейти в каталог
             <ArrowRight className="h-4 w-4 text-gold" aria-hidden />
           </Link>
@@ -91,7 +89,7 @@ export default async function AccountPage() {
                   <div>
                     <p className="font-semibold text-bone">Заказ {order.orderNumber}</p>
                     <p className="text-xs text-mute">
-                      {new Date(order.createdAt).toLocaleDateString("ru-RU")} · статус: {ORDER_STATUS[order.status] ?? order.status}
+                      {new Date(order.createdAt).toLocaleDateString("ru-RU")} · статус: {orderStatusLabel(order.status)}
                     </p>
                   </div>
                   <p className="font-semibold text-gold-2">{formatKopecks(order.total)}</p>

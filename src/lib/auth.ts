@@ -1,11 +1,12 @@
-import { randomBytes, scrypt as scryptCallback, timingSafeEqual, createHash } from "node:crypto";
-import { promisify } from "node:util";
+import { randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import { and, eq, gt } from "drizzle-orm";
 import { db, ensureDatabase } from "@/db";
 import { sessions, users } from "@/db/schema";
+import { hashPassword, hashToken, verifyPassword } from "@/lib/password";
 
-const scrypt = promisify(scryptCallback);
+export { hashPassword, verifyPassword } from "@/lib/password";
+
 const SESSION_COOKIE = "caesar_session";
 const SESSION_DAYS = 30;
 
@@ -16,24 +17,6 @@ export interface PublicUser {
   email: string;
   role: string;
   createdAt: Date;
-}
-
-function hashToken(token: string) {
-  return createHash("sha256").update(token).digest("hex");
-}
-
-export async function hashPassword(password: string) {
-  const salt = randomBytes(16).toString("hex");
-  const derived = (await scrypt(password, salt, 64)) as Buffer;
-  return `${salt}:${derived.toString("hex")}`;
-}
-
-export async function verifyPassword(password: string, stored: string) {
-  const [salt, key] = stored.split(":");
-  if (!salt || !key) return false;
-  const derived = (await scrypt(password, salt, 64)) as Buffer;
-  const expected = Buffer.from(key, "hex");
-  return expected.length === derived.length && timingSafeEqual(expected, derived);
 }
 
 export async function createSession(userId: string) {

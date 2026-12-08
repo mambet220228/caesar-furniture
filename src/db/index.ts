@@ -1,18 +1,41 @@
-import { mkdirSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync } from "node:fs";
 import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { createClient, type Client } from "@libsql/client";
+import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/libsql";
 import { CATEGORIES, PRODUCTS } from "@/lib/products";
 import { PROMOTIONS } from "@/lib/promotions";
+import { hashPassword } from "@/lib/password";
 import * as schema from "@/db/schema";
 
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL?.trim().toLowerCase() || "admin@caesar.ru";
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "CaesarAdmin2026!";
+
+function defaultDatabaseUrl() {
+  if (process.platform === "win32") {
+    const localAppData =
+      process.env.LOCALAPPDATA ??
+      path.join(process.env.USERPROFILE ?? process.cwd(), "AppData", "Local");
+    const target = path.join(localAppData, "CAESARFURNITURE", "caesar.db");
+    const legacy = path.join(process.cwd(), "data", "caesar.db");
+    if (!existsSync(target) && existsSync(legacy)) {
+      mkdirSync(path.dirname(target), { recursive: true });
+      copyFileSync(legacy, target);
+    }
+    return pathToFileURL(target).href;
+  }
+  return pathToFileURL(path.join(process.cwd(), "data", "caesar.db")).href;
+}
+
 const configuredUrl = process.env.DATABASE_URL?.trim();
-const localUrl = `file:${path.join(process.cwd(), "data", "caesar.db")}`;
 const databaseUrl =
-  configuredUrl && /^(file:|libsql:|https:)/.test(configuredUrl) ? configuredUrl : localUrl;
+  configuredUrl && /^(file:|libsql:|https:)/.test(configuredUrl)
+    ? configuredUrl
+    : defaultDatabaseUrl();
 
 if (databaseUrl.startsWith("file:")) {
-  mkdirSync(path.dirname(databaseUrl.slice(5)), { recursive: true });
+  mkdirSync(path.dirname(fileURLToPath(databaseUrl)), { recursive: true });
 }
 
 export const client: Client = createClient({ url: databaseUrl });
@@ -211,12 +234,34 @@ async function seedCatalog() {
   await db.insert(schema.promotions).values(PROMOTIONS).onConflictDoNothing();
 }
 
+async function seedAdmin() {
+  const [existing] = await db
+    .select({ id: schema.users.id })
+    .from(schema.users)
+    .where(eq(schema.users.email, ADMIN_EMAIL))
+    .limit(1);
+  if (existing) return;
+
+  await db
+    .insert(schema.users)
+    .values({
+      id: "caesar-admin",
+      fullName: "Администратор CAESAR FURNITURE",
+      phone: "+7 (926) 556-46-16",
+      email: ADMIN_EMAIL,
+      passwordHash: await hashPassword(ADMIN_PASSWORD),
+      role: "admin",
+    })
+    .onConflictDoNothing();
+}
+
 /** Идемпотентная инициализация SQLite и начального каталога. */
 export function ensureDatabase(): Promise<void> {
   if (!ready) {
     ready = (async () => {
       await createTables();
       await seedCatalog();
+      await seedAdmin();
     })().catch((error) => {
       ready = null;
       throw error;

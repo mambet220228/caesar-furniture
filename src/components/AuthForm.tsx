@@ -7,7 +7,13 @@ import { ArrowRight, Eye, EyeOff, Loader2 } from "lucide-react";
 
 type FieldErrors = Record<string, string>;
 
-export function AuthForm({ mode }: { mode: "login" | "register" }) {
+export function AuthForm({
+  mode,
+  next,
+}: {
+  mode: "login" | "register";
+  next?: string;
+}) {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -34,6 +40,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       });
       const data = (await response.json()) as {
         ok?: boolean;
+        user?: { role?: string };
         errors?: { field: string; message: string }[];
       };
       if (!response.ok || !data.ok) {
@@ -43,7 +50,8 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         setErrors(next);
         return;
       }
-      router.push("/account");
+      const destination = next ?? (data.user?.role === "admin" ? "/admin" : "/account");
+      router.push(destination);
       router.refresh();
     } catch {
       setErrors({ form: "Нет связи с сервером. Проверьте, что START.bat продолжает работать." });

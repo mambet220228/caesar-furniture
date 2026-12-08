@@ -39,6 +39,7 @@ export function Header() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [userName, setUserName] = useState<string | null>(null);
+  const [userRole, setUserRole] = useState<string | null>(null);
 
   useEffect(() => {
     setMenuOpen(false);
@@ -49,11 +50,17 @@ export function Header() {
     let active = true;
     fetch("/api/auth/me", { cache: "no-store" })
       .then((response) => response.json())
-      .then((data: { user?: { fullName?: string } | null }) => {
-        if (active) setUserName(data.user?.fullName ?? null);
+      .then((data: { user?: { fullName?: string; role?: string } | null }) => {
+        if (active) {
+          setUserName(data.user?.fullName ?? null);
+          setUserRole(data.user?.role ?? null);
+        }
       })
       .catch(() => {
-        if (active) setUserName(null);
+        if (active) {
+          setUserName(null);
+          setUserRole(null);
+        }
       });
     return () => {
       active = false;
@@ -72,6 +79,9 @@ export function Header() {
     if (base === "/catalog") return pathname === "/catalog" || pathname.startsWith("/catalog/");
     return pathname === base;
   };
+
+  const accountHref = userRole === "admin" ? "/admin" : "/account";
+  const accountLabel = userRole === "admin" ? "Админ-панель" : "Личный кабинет";
 
   const iconBtn =
     "relative grid h-11 w-11 place-items-center rounded-full text-bone/90 transition hover:text-gold-2 hover:bg-lift/70";
@@ -134,10 +144,10 @@ export function Header() {
 
           <div className="ml-auto flex items-center gap-0.5 sm:gap-1">
             <Link
-              href="/account"
+              href={accountHref}
               className={iconBtn}
-              aria-label={userName ? `Личный кабинет: ${userName}` : "Войти в личный кабинет"}
-              title={userName ? `Личный кабинет: ${userName}` : "Войти"}
+              aria-label={userName ? `${accountLabel}: ${userName}` : "Войти в личный кабинет"}
+              title={userName ? `${accountLabel}: ${userName}` : "Войти"}
             >
               <UserRound className="h-5 w-5" aria-hidden />
             </Link>
@@ -198,11 +208,11 @@ export function Header() {
               ))}
             </ul>
             <Link
-              href="/account"
+              href={accountHref}
               className="mt-3 flex items-center gap-2 rounded-lg border border-gold/30 bg-gold/5 px-3 py-3 text-sm font-semibold text-gold-2 transition hover:bg-gold/10"
             >
               <UserRound className="h-4 w-4" aria-hidden />
-              {userName ? "Личный кабинет" : "Войти / Зарегистрироваться"}
+              {userName ? accountLabel : "Войти / Зарегистрироваться"}
             </Link>
             <hr className="gold-hr my-6" />
             <p className="label px-3">Категории</p>
