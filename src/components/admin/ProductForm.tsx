@@ -91,6 +91,10 @@ export function ProductForm({
             <span className="label">Описание *</span>
             <textarea name="description" required rows={4} maxLength={4000} defaultValue={product?.description} className="input resize-y" />
           </label>
+          <label className="block sm:col-span-2">
+            <span className="label">История и идея предмета</span>
+            <textarea name="story" rows={4} maxLength={3000} defaultValue={product?.story} className="input resize-y" placeholder="Что вдохновило форму, чем предмет отличается, какую атмосферу создаёт?" />
+          </label>
           <label className="block">
             <span className="label">Состав *</span>
             <textarea name="composition" required rows={3} maxLength={2000} defaultValue={product?.composition} className="input resize-y" />

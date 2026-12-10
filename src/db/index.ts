@@ -105,6 +105,7 @@ async function createTables() {
       price_kopecks INTEGER NOT NULL,
       old_price_kopecks INTEGER,
       description TEXT NOT NULL,
+      story TEXT NOT NULL DEFAULT '',
       composition TEXT NOT NULL,
       care TEXT NOT NULL,
       width INTEGER NOT NULL,
@@ -233,6 +234,7 @@ async function migrateExistingDatabase() {
   const addedCategoryShort = await ensureColumn("categories", "short", "TEXT NOT NULL DEFAULT ''");
   const addedCutout = await ensureColumn("products", "cutout_image", "TEXT NOT NULL DEFAULT ''");
   const addedPairs = await ensureColumn("products", "pairs", "TEXT NOT NULL DEFAULT '[]'");
+  await ensureColumn("products", "story", "TEXT NOT NULL DEFAULT ''");
   const addedStockRestored = await ensureColumn("orders", "stock_restored", "INTEGER NOT NULL DEFAULT 0");
 
   if (addedCategoryShort) {
@@ -301,6 +303,7 @@ async function seedCatalog() {
         priceKopecks: product.priceKopecks,
         oldPriceKopecks: product.oldPriceKopecks ?? null,
         description: product.description,
+        story: product.story ?? "",
         composition: product.composition,
         care: product.care,
         width: product.dimensions.width,

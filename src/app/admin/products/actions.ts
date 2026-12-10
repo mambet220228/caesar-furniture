@@ -59,6 +59,7 @@ export async function saveProduct(
   const slug = slugify(clean(formData.get("slug"), 100) || name);
   const categoryId = clean(formData.get("categoryId"), 80);
   const description = clean(formData.get("description"), 4000);
+  const story = clean(formData.get("story"), 3000);
   const composition = clean(formData.get("composition"), 2000);
   const care = clean(formData.get("care"), 2000);
   const cutoutImage = clean(formData.get("cutoutImage"), 500);
@@ -142,6 +143,7 @@ export async function saveProduct(
           priceKopecks,
           oldPriceKopecks,
           description,
+          story,
           composition,
           care,
           width,
@@ -163,6 +165,7 @@ export async function saveProduct(
         priceKopecks,
         oldPriceKopecks,
         description,
+        story,
         composition,
         care,
         width,

@@ -96,6 +96,7 @@ export async function getCatalog(): Promise<Catalog> {
       priceKopecks: row.priceKopecks,
       oldPriceKopecks: row.oldPriceKopecks ?? undefined,
       description: row.description,
+      story: row.story || undefined,
       composition: row.composition,
       care: row.care,
       dimensions: {

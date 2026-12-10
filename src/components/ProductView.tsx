@@ -440,6 +440,9 @@ export function ProductView({
               body: <p>{product.description}</p>,
               defaultOpen: true,
             },
+            ...(product.story
+              ? [{ title: "История предмета", body: <p>{product.story}</p> }]
+              : []),
             {
               title: "Материалы и уход",
               body: (

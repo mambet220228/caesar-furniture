@@ -9,8 +9,10 @@
   <style>
     :root{--bg:#0b0b0b;--panel:#11110f;--line:rgba(226,190,117,.18);--gold:#d5b36a;--gold2:#f0d89e;--cream:#f2eee5;--muted:#a7a299;--serif:Georgia,'Times New Roman',serif;--sans:Arial,Helvetica,sans-serif}
     *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:86px}body{margin:0;background:var(--bg);color:var(--cream);font-family:var(--sans);font-size:15px;-webkit-font-smoothing:antialiased}a{color:inherit;text-decoration:none}button,input{font:inherit}button{color:inherit}.wrap{width:min(1180px,calc(100% - 44px));margin:auto}.notice{padding:9px 16px;text-align:center;background:#171510;color:var(--gold2);font-size:10px;letter-spacing:.19em;text-transform:uppercase;border-bottom:1px solid var(--line)}.header{position:sticky;top:0;z-index:20;background:rgba(10,10,10,.91);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}.nav{height:76px;display:flex;align-items:center;justify-content:space-between;gap:24px}.brand{display:flex;align-items:center;gap:12px;min-width:max-content}.brand-mark{width:42px;height:42px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold2);font:15px var(--serif);letter-spacing:-.06em}.brand-copy strong{display:block;font-size:12px;letter-spacing:.2em}.brand-copy small{display:block;color:var(--muted);font-size:9px;letter-spacing:.17em;margin-top:4px}.links{display:flex;align-items:center;gap:28px;color:#c8c2b6;font-size:12px}.links a:hover,.text-link:hover{color:var(--gold2)}.nav-actions{display:flex;align-items:center;gap:10px}.icon-btn,.menu-btn{border:1px solid var(--line);background:transparent;border-radius:50px;padding:10px 14px;cursor:pointer;color:var(--cream)}.icon-btn:hover{border-color:var(--gold);color:var(--gold2)}.cart-count{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:var(--gold);color:#17130a;font-size:10px;font-weight:bold;margin-left:5px}.menu-btn{display:none;font-size:19px;padding:7px 12px}.hero{position:relative;min-height:620px;overflow:hidden;border-bottom:1px solid var(--line);background:radial-gradient(ellipse at 65% 42%,rgba(163,126,62,.16),transparent 34%),linear-gradient(110deg,#090909 10%,rgba(9,9,9,.78) 47%,rgba(9,9,9,.1)),url('images/black-stone-gold.jpg') center/cover}.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#0b0b0b 0%,transparent 28%);pointer-events:none}.hero-inner{position:relative;z-index:1;min-height:620px;display:grid;grid-template-columns:1fr .92fr;align-items:center;gap:28px;padding-top:26px;padding-bottom:48px}.eyebrow{display:flex;align-items:center;gap:11px;color:var(--gold);font-size:10px;letter-spacing:.27em;text-transform:uppercase}.eyebrow::before{content:"";width:29px;height:1px;background:var(--gold)}h1,h2,h3,p{margin-top:0}h1{font:clamp(54px,7vw,91px)/.97 var(--serif);font-weight:400;letter-spacing:-.055em;max-width:650px;margin:24px 0}.hero h1 em{font-weight:400;color:var(--gold2)}.hero-copy{max-width:500px;color:#c0baaf;font-size:16px;line-height:1.75}.actions{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-top:32px}.btn{display:inline-flex;justify-content:center;align-items:center;gap:10px;padding:15px 22px;border:1px solid var(--gold);border-radius:2px;background:var(--gold);color:#17140d;text-transform:uppercase;font-size:10px;font-weight:700;letter-spacing:.16em;cursor:pointer;transition:.2s}.btn:hover{background:var(--gold2);border-color:var(--gold2);transform:translateY(-2px)}.btn-outline{background:transparent;color:var(--gold2)}.btn-outline:hover{color:#17140d}.text-link{font-size:12px;color:#d9d3c8;border-bottom:1px solid rgba(213,179,106,.5);padding-bottom:4px}.hero-art{height:490px;position:relative;display:grid;place-items:center}.hero-art::before{content:"";position:absolute;width:min(440px,90%);aspect-ratio:1;border:1px solid rgba(213,179,106,.26);border-radius:50%;box-shadow:0 0 100px rgba(213,179,106,.1),inset 0 0 100px rgba(213,179,106,.06)}.hero-art img{position:relative;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 35px 55px rgba(0,0,0,.65));mix-blend-mode:screen}.art-note{position:absolute;right:0;bottom:25px;padding:15px 18px;border:1px solid var(--line);background:rgba(9,9,9,.7);backdrop-filter:blur(12px);font-size:10px;letter-spacing:.17em;text-transform:uppercase;color:var(--gold2)}.hero-footer{position:absolute;z-index:2;bottom:0;left:0;right:0;border-top:1px solid var(--line)}.hero-footer .wrap{display:flex;justify-content:space-between;gap:20px;padding:17px 0;color:#b4aea3;font-size:10px;letter-spacing:.16em;text-transform:uppercase}.hero-footer span::before{content:"✦";color:var(--gold);margin-right:9px}.section{padding:100px 0}.section-head{display:flex;align-items:end;justify-content:space-between;gap:30px;margin-bottom:38px}.section-kicker{color:var(--gold);font-size:10px;letter-spacing:.25em;text-transform:uppercase;margin-bottom:12px}.section h2{font:clamp(38px,5vw,60px)/1.03 var(--serif);font-weight:400;letter-spacing:-.04em;margin-bottom:0}.section-lead{max-width:430px;color:var(--muted);line-height:1.7;font-size:13px;margin-bottom:2px}.filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:27px}.filter{border:1px solid var(--line);background:transparent;border-radius:99px;padding:10px 16px;color:#b9b3a8;font-size:11px;cursor:pointer}.filter.active,.filter:hover{border-color:var(--gold);color:#17140d;background:var(--gold)}.catalog-tools{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:23px}.search{width:min(310px,100%);border:1px solid var(--line);background:#111;padding:12px 15px;color:var(--cream);outline:none}.search:focus{border-color:var(--gold)}.count-label{color:var(--muted);font-size:11px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.product{position:relative;border:1px solid rgba(255,255,255,.075);background:linear-gradient(145deg,#151513,#0d0d0c);transition:transform .25s,border-color .25s;overflow:hidden}.product:hover{transform:translateY(-5px);border-color:rgba(213,179,106,.5)}.product-visual{position:relative;aspect-ratio:1/1.08;background:radial-gradient(ellipse at 50% 55%,rgba(177,143,80,.12),transparent 53%),#121211;overflow:hidden;cursor:pointer}.product-visual img{width:100%;height:100%;object-fit:cover;transition:transform .5s;mix-blend-mode:screen}.product:hover .product-visual img{transform:scale(1.045)}.tag{position:absolute;top:13px;left:13px;padding:7px 9px;background:rgba(213,179,106,.94);color:#17140d;font-size:9px;letter-spacing:.13em;text-transform:uppercase}.heart{position:absolute;top:10px;right:10px;width:34px;height:34px;border:1px solid var(--line);border-radius:50%;background:rgba(9,9,9,.55);color:#eee;cursor:pointer;font-size:17px}.heart.on{color:#e6b7a7;border-color:#e6b7a7}.product-info{padding:17px}.product-cat{font-size:9px;text-transform:uppercase;letter-spacing:.18em;color:var(--gold);margin-bottom:8px}.product h3{font:20px var(--serif);font-weight:400;margin-bottom:13px}.product-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px}.price{font-size:13px;color:var(--cream)}.add{border:1px solid var(--line);background:transparent;width:34px;height:34px;border-radius:50%;cursor:pointer;color:var(--gold2);font-size:20px;line-height:1}.add:hover{background:var(--gold);color:#111;border-color:var(--gold)}.empty{grid-column:1/-1;padding:55px;text-align:center;border:1px solid var(--line);color:var(--muted)}.story{background:linear-gradient(100deg,#11110f,#0a0a09);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.story-grid{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center}.story-image{height:500px;position:relative;overflow:hidden;border:1px solid var(--line)}.story-image img{width:100%;height:100%;object-fit:cover;object-position:center 20%}.story-image::after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(0deg,rgba(8,8,7,.85),transparent)}.story-stamp{position:absolute;z-index:1;bottom:22px;left:22px;font:12px var(--serif);letter-spacing:.12em;color:var(--gold2)}.story-copy p{color:#b3ada1;line-height:1.85;font-size:14px;margin:24px 0}.values{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:30px}.value{padding:17px 14px;border-top:1px solid var(--gold);background:rgba(255,255,255,.02)}.value b{display:block;font:18px var(--serif);font-weight:400;color:var(--gold2);margin-bottom:7px}.value span{font-size:10px;line-height:1.5;color:var(--muted)}.services{padding:0 0 90px}.service-row{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line)}.service{padding:27px;display:flex;align-items:center;gap:16px;border-right:1px solid var(--line)}.service:last-child{border:0}.service-icon{font-size:23px;color:var(--gold)}.service strong{display:block;font:17px var(--serif);font-weight:400;margin-bottom:4px}.service small{color:var(--muted);font-size:10px}.footer{padding:45px 0 28px;border-top:1px solid var(--line);background:#080808}.footer-main{display:flex;align-items:start;justify-content:space-between;gap:30px}.footer-copy{max-width:340px;color:var(--muted);font-size:12px;line-height:1.7;margin-top:17px}.footer-links{display:flex;gap:22px;flex-wrap:wrap;color:#c5beb2;font-size:11px}.footer-bottom{margin-top:35px;padding-top:18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:15px;color:#706d66;font-size:10px}.modal-backdrop{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.74);display:none;place-items:center;padding:18px;backdrop-filter:blur(8px)}.modal-backdrop.show{display:grid}.modal{position:relative;width:min(850px,100%);max-height:90vh;overflow:auto;background:#11110f;border:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr}.modal-photo{min-height:420px;background:#171715}.modal-photo img{width:100%;height:100%;object-fit:cover}.modal-copy{padding:40px 32px;align-self:center}.modal-copy h2{font:34px var(--serif);font-weight:400;margin:12px 0}.modal-copy p{color:var(--muted);line-height:1.7;font-size:13px}.modal-close{position:absolute;right:12px;top:12px;z-index:1;background:#090909;border:1px solid var(--line);width:37px;height:37px;border-radius:50%;cursor:pointer;font-size:18px}.toast{position:fixed;z-index:60;right:20px;bottom:20px;max-width:330px;padding:15px 18px;background:#171610;border:1px solid var(--gold);color:var(--gold2);font-size:12px;box-shadow:0 15px 50px #000;transform:translateY(140%);transition:transform .3s}.toast.show{transform:translateY(0)}.demo-note{color:#8c8578;font-size:10px;margin-top:18px;line-height:1.55}
+    [hidden]{display:none!important}.product-actions{display:flex;gap:6px}.compare-btn{width:34px;height:34px;border:1px solid var(--line);border-radius:50%;background:transparent;color:#d7c28e;cursor:pointer;font-size:17px}.compare-btn:hover,.compare-btn.selected{border-color:var(--gold);background:rgba(213,179,106,.14);color:var(--gold2)}.ritual-choices{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.ritual{position:relative;min-height:148px;padding:23px;text-align:left;border:1px solid var(--line);background:linear-gradient(140deg,rgba(255,255,255,.035),rgba(255,255,255,.008));cursor:pointer;transition:transform .28s,border-color .28s,background .28s}.ritual:hover,.ritual.active{transform:translateY(-3px);border-color:rgba(213,179,106,.75);background:linear-gradient(140deg,rgba(213,179,106,.12),rgba(255,255,255,.015))}.ritual>span{display:block;color:var(--gold);font:13px var(--serif);margin-bottom:23px}.ritual strong{display:block;font:20px var(--serif);font-weight:400}.ritual small{display:block;color:var(--muted);font-size:10px;margin-top:8px}.ritual-result{min-height:105px;margin-top:14px;padding:18px 22px;border-left:1px solid var(--gold);background:rgba(255,255,255,.018);color:var(--muted);display:flex;align-items:center;gap:15px;line-height:1.6}.result-mark{font-size:22px;color:var(--gold)}.ritual-result.has-results{align-items:flex-start;display:block}.ritual-result h3{font:22px var(--serif);font-weight:400;color:var(--cream);margin:0 0 14px}.recommendations{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.recommendation{display:flex;align-items:center;gap:12px;padding:9px;border:1px solid rgba(213,179,106,.16);background:#10100e;cursor:pointer;text-align:left}.recommendation img{width:66px;height:66px;object-fit:cover}.recommendation strong{display:block;font:15px var(--serif);font-weight:400}.recommendation small{display:block;color:var(--gold2);font-size:10px;margin-top:5px}.compare-tray{position:fixed;z-index:30;left:50%;bottom:18px;transform:translateX(-50%);width:min(800px,calc(100% - 30px));display:flex;align-items:center;gap:14px;padding:12px 16px;border:1px solid rgba(213,179,106,.55);background:rgba(12,12,11,.94);box-shadow:0 16px 55px rgba(0,0,0,.55);backdrop-filter:blur(16px);animation:tray-in .3s ease-out}.compare-tray>span{font-size:11px;white-space:nowrap;color:var(--muted)}.compare-tray>span b{color:var(--gold2);font-size:15px}.compare-picked{display:flex;gap:7px;flex:1;overflow:hidden}.compare-chip{white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis;padding:8px 10px;border:1px solid var(--line);color:#d6d0c4;font-size:10px}.compare-tray .btn{padding:11px 14px;font-size:9px;white-space:nowrap}.tray-clear{border:0;background:transparent;color:var(--muted);font-size:22px;cursor:pointer}.utility-panel{position:relative;width:min(920px,100%);max-height:90vh;overflow:auto;padding:34px;background:#10100f;border:1px solid var(--line);box-shadow:0 25px 90px rgba(0,0,0,.65)}.utility-panel h2{font:clamp(28px,4vw,42px)/1.05 var(--serif);font-weight:400;margin:8px 45px 24px 0}.compare-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.compare-card{border:1px solid var(--line);background:#151513;overflow:hidden}.compare-card img{width:100%;height:190px;object-fit:cover}.compare-card-body{padding:15px}.compare-card h3{font:19px var(--serif);font-weight:400;margin:0 0 10px}.compare-card p{color:var(--muted);font-size:11px;line-height:1.55;margin:9px 0}.compare-card .price{color:var(--gold2)}.compare-remove{margin-top:6px;border:0;background:transparent;color:#a79c86;text-decoration:underline;text-underline-offset:4px;font-size:10px;cursor:pointer}.selection-list{display:grid;gap:10px;margin:15px 0 22px}.selection-row{display:flex;align-items:center;gap:14px;padding:10px;border:1px solid var(--line)}.selection-row img{width:78px;height:72px;object-fit:cover}.selection-row strong{font:17px var(--serif);font-weight:400}.selection-row span{display:block;color:var(--gold2);font-size:11px;margin-top:5px}.selection-row button{margin-left:auto;border:0;background:transparent;color:var(--muted);font-size:20px;cursor:pointer}.selection-empty{padding:28px 0;color:var(--muted);font-size:13px}.design-story{margin:17px 0;padding:16px 17px;border-left:1px solid var(--gold);background:rgba(213,179,106,.055)}.design-story>span{font-size:9px;color:var(--gold);letter-spacing:.2em}.design-story p{margin:8px 0 0!important;color:#d1c5ad!important}.modal-material{color:var(--gold2)!important}.tour-backdrop{padding:0}.tour-panel{position:relative;width:min(1100px,100%);height:min(700px,92dvh);display:grid;grid-template-columns:1.1fr .9fr;background:#0b0b0a;border:1px solid var(--line);overflow:hidden}.tour-image{overflow:hidden;background:#141411}.tour-image img{width:100%;height:100%;object-fit:cover;animation:tour-image-in .55s ease both}.tour-copy{display:flex;flex-direction:column;justify-content:center;padding:clamp(25px,5vw,66px)}.tour-copy h2{font:clamp(37px,5vw,62px)/1 var(--serif);font-weight:400;margin:18px 0}.tour-copy p{color:var(--muted);font-size:14px;line-height:1.8;max-width:410px}.tour-controls{display:flex;gap:10px;margin-top:22px}.tour-controls .btn{padding:13px 14px;font-size:9px}.tour-progress{height:1px;background:#2b2923;margin:20px 0 0}.tour-progress span{display:block;height:100%;background:var(--gold);transition:width .35s}.reveal{opacity:0;transform:translateY(18px);transition:opacity .65s ease,transform .65s cubic-bezier(.2,.7,.2,1)}.reveal.visible{opacity:1;transform:none}@keyframes tray-in{from{opacity:0;transform:translate(-50%,15px)}to{opacity:1;transform:translate(-50%,0)}}@keyframes tour-image-in{from{opacity:.35;transform:scale(1.025)}to{opacity:1;transform:scale(1)}}
     @media(max-width:900px){.links{gap:16px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.hero{min-height:570px}.hero-inner{min-height:570px}.hero-art{height:420px}.story-grid{gap:36px}.section{padding:78px 0}}
     @media(max-width:680px){.wrap{width:min(100% - 30px,540px)}.notice{font-size:8px;letter-spacing:.12em}.nav{height:64px}.brand-mark{width:36px;height:36px}.brand-copy strong{font-size:10px}.brand-copy small{font-size:8px}.links{display:none;position:absolute;top:64px;left:0;right:0;padding:22px 24px;background:#0b0b0b;border-bottom:1px solid var(--line);flex-direction:column;align-items:flex-start}.links.open{display:flex}.menu-btn{display:block}.nav-actions{gap:6px}.icon-btn{font-size:11px;padding:9px 11px}.hero{min-height:auto;background-position:55% center}.hero-inner{min-height:auto;display:flex;flex-direction:column;align-items:stretch;padding-top:62px;padding-bottom:58px;gap:6px}.hero-copy{font-size:14px;max-width:390px}.hero h1{font-size:clamp(50px,14vw,75px);margin:19px 0}.actions{gap:14px;margin-top:23px}.btn{padding:14px 16px;font-size:9px}.hero-art{height:290px;margin-top:5px}.art-note{right:2px;bottom:4px;font-size:8px;padding:11px}.hero-footer .wrap{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:8px}.section{padding:65px 0}.section-head{display:block;margin-bottom:25px}.section-lead{margin-top:17px}.section h2{font-size:42px}.filters{flex-wrap:nowrap;overflow:auto;padding-bottom:5px}.filter{white-space:nowrap;padding:9px 13px}.catalog-tools{align-items:stretch;flex-direction:column-reverse}.search{width:100%}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.product-info{padding:12px}.product h3{font-size:16px;min-height:37px}.price{font-size:11px}.product-cat{font-size:8px}.tag{font-size:8px;top:8px;left:8px}.heart{width:30px;height:30px}.story-grid{grid-template-columns:1fr;gap:30px}.story-image{height:390px}.values{gap:7px}.value{padding:13px 10px}.value b{font-size:16px}.value span{font-size:9px}.service-row{grid-template-columns:1fr}.service{padding:18px;border-right:0;border-bottom:1px solid var(--line)}.service:last-child{border-bottom:0}.services{padding-bottom:60px}.footer-main{display:block}.footer-links{margin-top:22px}.footer-bottom{font-size:9px}.modal{grid-template-columns:1fr;max-height:92vh}.modal-photo{min-height:0;height:270px}.modal-copy{padding:23px}.modal-copy h2{font-size:28px}.toast{left:14px;right:14px;bottom:14px;max-width:none}}
+    @media(max-width:680px){.utility-btn{padding:8px 10px;font-size:18px}.utility-btn .cart-count{font-size:9px;min-width:17px;height:17px}.cart-btn{font-size:10px}.ritual-choices{grid-template-columns:1fr;gap:8px}.ritual{min-height:0;padding:15px 16px;display:grid;grid-template-columns:33px 1fr;column-gap:10px}.ritual>span{grid-row:span 2;margin:0;align-self:center}.ritual strong{font-size:17px}.ritual small{margin-top:4px}.ritual-result{padding:15px}.recommendations{grid-template-columns:1fr}.compare-tray{bottom:calc(10px + env(safe-area-inset-bottom));gap:8px;padding:9px 10px}.compare-tray>span{font-size:9px}.compare-picked{display:none}.compare-tray .btn{padding:10px 12px}.utility-panel{padding:24px 16px}.compare-grid{grid-template-columns:1fr}.compare-card{display:grid;grid-template-columns:110px 1fr}.compare-card img{height:100%;min-height:150px}.compare-card-body{padding:12px}.compare-card h3{font-size:16px}.tour-panel{width:100%;height:100dvh;max-height:none;border:0;grid-template-columns:1fr;grid-template-rows:38dvh 1fr}.tour-image{grid-row:1}.tour-copy{padding:25px 22px 35px;justify-content:flex-start}.tour-copy h2{font-size:38px;margin:12px 0}.tour-copy p{font-size:13px}.tour-controls{margin-top:auto;padding-top:18px}.tour-controls .btn{flex:1}.selection-row img{width:65px;height:65px}.selection-row strong{font-size:15px}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
   </style>
 </head>
@@ -20,7 +22,7 @@
     <div class="wrap nav">
       <a class="brand" href="#top" aria-label="CAESAR FURNITURE — главная"><span class="brand-mark">CS</span><span class="brand-copy"><strong>CAESAR FURNITURE</strong><small>DESIGN · FORM · CHARACTER</small></span></a>
       <nav class="links" id="navLinks"><a href="#catalog">Каталог</a><a href="#story">О бренде</a><a href="#services">Сервис</a><a href="#contacts">Контакты</a></nav>
-      <div class="nav-actions"><button class="icon-btn" id="cartBtn" aria-label="Корзина">Корзина <span class="cart-count" id="cartCount">0</span></button><button class="menu-btn" id="menuBtn" aria-label="Открыть меню">☰</button></div>
+      <div class="nav-actions"><button class="icon-btn utility-btn" id="favoritesBtn" aria-label="Моя подборка">♡ <span class="cart-count" id="favoriteCount">0</span></button><button class="icon-btn cart-btn" id="cartBtn" aria-label="Демо-корзина">Сумка <span class="cart-count" id="cartCount">0</span></button><button class="menu-btn" id="menuBtn" aria-label="Открыть меню">☰</button></div>
     </div>
   </header>
   <main id="top">
@@ -30,11 +32,18 @@
           <div class="eyebrow">Мебель с характером</div>
           <h1>Пространство<br>с <em>характером.</em></h1>
           <p class="hero-copy">Выразительные формы, честные материалы и габариты, которые легко проверить до покупки. Коллекция для интерьеров, где важна каждая линия.</p>
-          <div class="actions"><a class="btn" href="#catalog">Смотреть коллекцию <span>↗</span></a><a class="text-link" href="#story">История CAESAR</a></div>
+          <div class="actions"><a class="btn" href="#catalog">Смотреть коллекцию <span>↗</span></a><button class="text-link tour-trigger" type="button">Пройти мини-тур <span>✦</span></button></div>
         </div>
         <div class="hero-art"><img src="images/products/sofa-imperator-cutout.svg" alt="Силуэт дивана Император"><div class="art-note">Коллекция · 2026</div></div>
       </div>
       <div class="hero-footer"><div class="wrap"><span>Массив дерева и благородные ткани</span><span>Доставка по России</span><span>Размеры без догадок</span></div></div>
+    </section>
+    <section class="section curator" id="curator">
+      <div class="wrap">
+        <div class="section-head"><div><div class="section-kicker">Куратор коллекции</div><h2>Какой ритм<br>у вашей комнаты?</h2></div><p class="section-lead">Не бесконечный каталог, а короткий путь к подходящим предметам. Выбери сценарий — покажем три точных сочетания.</p></div>
+        <div class="ritual-choices" id="ritualChoices"><button class="ritual" data-ritual="evening"><span>01</span><strong>Вечер и разговоры</strong><small>Мягкая посадка · тёплый свет</small></button><button class="ritual" data-ritual="focus"><span>02</span><strong>Работа с фокусом</strong><small>Чистая поверхность · ясный ритм</small></button><button class="ritual" data-ritual="pause"><span>03</span><strong>Тихая пауза</strong><small>Один акцент · минимум лишнего</small></button></div>
+        <div class="ritual-result" id="ritualResult" aria-live="polite"><span class="result-mark">✳</span><p>Выбери настроение — куратор соберёт композицию из предметов CAESAR.</p></div>
+      </div>
     </section>
     <section class="section" id="catalog">
       <div class="wrap">
@@ -42,7 +51,8 @@
         <div class="filters" id="filters"><button class="filter active" data-cat="all">Всё</button><button class="filter" data-cat="sofas">Диваны</button><button class="filter" data-cat="armchairs">Кресла</button><button class="filter" data-cat="tables">Столы</button><button class="filter" data-cat="lighting">Свет</button><button class="filter" data-cat="decor">Декор</button></div>
         <div class="catalog-tools"><span class="count-label" id="resultCount">12 предметов</span><input class="search" id="search" type="search" placeholder="Найти предмет…" aria-label="Поиск по каталогу"></div>
         <div class="grid" id="productGrid"></div>
-        <p class="demo-note">Демо-режим: каталог и корзина работают в этом браузере. Настоящие заказы и оплаты здесь не отправляются.</p>
+        <div class="compare-tray" id="compareTray" hidden><span>Сравнение <b id="compareCount">0</b>/3</span><div class="compare-picked" id="comparePicked"></div><button class="btn btn-outline" id="compareOpen">Сравнить</button><button class="tray-clear" id="compareClear" aria-label="Очистить сравнение">×</button></div>
+        <p class="demo-note">Демо-режим: избранное и корзина сохраняются только в этом браузере. Здесь не отправляются настоящие заказы и оплаты.</p>
       </div>
     </section>
     <section class="section story" id="story">
@@ -54,7 +64,10 @@
     <section class="section" id="services"><div class="wrap"><div class="section-head"><div><div class="section-kicker">Спокойно и по делу</div><h2>Сервис CAESAR</h2></div><p class="section-lead">Продумали детали, чтобы выбор мебели был таким же приятным, как жизнь с ней.</p></div><div class="service-row"><div class="service"><span class="service-icon">↗</span><div><strong>Доставка по России</strong><small>Бережно привезём в удобное время</small></div></div><div class="service"><span class="service-icon">◷</span><div><strong>14 дней на возврат</strong><small>Прозрачные условия покупки</small></div></div><div class="service"><span class="service-icon">✳</span><div><strong>Подъём и сборка</strong><small>Поможем с последним штрихом</small></div></div></div></div></section>
   </main>
   <footer class="footer" id="contacts"><div class="wrap"><div class="footer-main"><div><a class="brand" href="#top"><span class="brand-mark">CS</span><span class="brand-copy"><strong>CAESAR FURNITURE</strong><small>DESIGN · FORM · CHARACTER</small></span></a><p class="footer-copy">Дизайнерская мебель в палитре чёрного камня и тёплого золота. Сделано, чтобы оставаться.</p></div><div class="footer-links"><a href="tel:+79265564616">+7 (926) 556-46-16</a><a href="mailto:mambet220@gmail.com">mambet220@gmail.com</a><a href="#catalog">Каталог</a></div></div><div class="footer-bottom"><span>© CAESAR FURNITURE · 2026</span><span>Мытищи · Щербакова, 5</span><span>DEMO PREVIEW</span></div></div></footer>
-  <div class="modal-backdrop" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal"><button class="modal-close" id="modalClose" aria-label="Закрыть">×</button><div class="modal-photo"><img id="modalImage" src="" alt=""></div><div class="modal-copy"><div class="section-kicker" id="modalCategory"></div><h2 id="modalTitle"></h2><div class="price" id="modalPrice"></div><p id="modalDescription"></p><p id="modalDimensions"></p><button class="btn" id="modalAdd">Добавить в корзину <span>＋</span></button></div></div></div>
+  <div class="modal-backdrop" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal"><button class="modal-close" id="modalClose" aria-label="Закрыть">×</button><div class="modal-photo"><img id="modalImage" src="" alt=""></div><div class="modal-copy"><div class="section-kicker" id="modalCategory"></div><h2 id="modalTitle"></h2><div class="price" id="modalPrice"></div><p id="modalDescription"></p><div class="design-story" id="modalStoryWrap" hidden><span>ЗАМЫСЕЛ ПРЕДМЕТА</span><p id="modalStory"></p></div><p class="modal-material" id="modalMaterial"></p><p id="modalDimensions"></p><button class="btn" id="modalAdd">Добавить в демо-корзину <span>＋</span></button></div></div></div>
+  <div class="modal-backdrop" id="compareModal" role="dialog" aria-modal="true" aria-labelledby="compareTitle"><div class="utility-panel"><button class="modal-close" data-close="compareModal" aria-label="Закрыть">×</button><div class="section-kicker">Без спешки · по делу</div><h2 id="compareTitle">Сравнение предметов</h2><div id="compareContent"></div></div></div>
+  <div class="modal-backdrop" id="favoritesModal" role="dialog" aria-modal="true" aria-labelledby="favoritesTitle"><div class="utility-panel"><button class="modal-close" data-close="favoritesModal" aria-label="Закрыть">×</button><div class="section-kicker">Личная подборка</div><h2 id="favoritesTitle">Предметы, к которым хочется вернуться</h2><div id="favoritesContent"></div><button class="btn btn-outline" id="shareFavorites">Поделиться подборкой ↗</button></div></div>
+  <div class="modal-backdrop tour-backdrop" id="tourModal" role="dialog" aria-modal="true" aria-labelledby="tourTitle"><div class="tour-panel"><button class="modal-close" data-close="tourModal" aria-label="Закрыть тур">×</button><div class="tour-image"><img id="tourImage" src="" alt=""></div><div class="tour-copy"><div class="section-kicker" id="tourStep">01 / 04</div><h2 id="tourTitle"></h2><p id="tourText"></p><div class="tour-controls"><button class="btn btn-outline" id="tourPrev">← Назад</button><button class="btn" id="tourNext">Дальше →</button></div><div class="tour-progress"><span id="tourProgress"></span></div></div></div></div>
   <div class="toast" id="toast" role="status"></div>
   <script>
     const products=[
@@ -69,16 +82,232 @@
       {id:'table-lamp-rim',name:'Лампа «Рим»',cat:'lighting',label:'Свет',price:24000,image:'table-lamp-rim',dims:'Высота 48 см',desc:'Мягкий локальный свет и строгая форма для спальни или кабинета.'},
       {id:'vase-lavr',name:'Ваза «Лавр»',cat:'decor',label:'Декор',price:12000,image:'vase-lavr',dims:'Высота 32 см',desc:'Керамическая ваза с выразительной формой и спокойной матовой фактурой.'},
       {id:'mirror-triumf',name:'Зеркало «Триумф»',cat:'decor',label:'Декор',price:28000,image:'mirror-triumf',dims:'90 × 160 см',desc:'Высокое зеркало, которое добавляет интерьеру света и вертикального ритма.'},
-      {id:'console-forum',name:'Консоль «Форум»',cat:'decor',label:'Декор',price:54000,image:'console-forum',dims:'140 × 38 × 82 см',desc:'Тонкая консоль для прихожей или гостиной с местом для любимых вещей.'}
+      {id:'console-forum',name:'Консоль «Форум»',cat:'decor',label:'Декор',price:54000,image:'console-forum',dims:'140 × 38 × 82 см',desc:'Тонкая консоль для прихожей или гостиной с местом для любимых вещей.'},
+      {id:'armchair-avreliy',name:'Кресло «Аврелий»',cat:'armchairs',label:'Кресла · Atelier',price:138000,image:'kreslo-avreliy',dims:'84 × 88 × 78 см',desc:'Цельная линия спинки переходит в выразительные деревянные дуги, а низкая посадка делает силуэт камерным и уверенным.',story:'В основе «Аврелия» — образ спокойной силы. Не трон и не парадный жест, а личное место, где можно замедлиться. Две деревянные дуги обнимают мягкую кожаную чашу и собирают весь предмет в одну непрерывную линию.',material:'Массив американского ореха, натуральная кожа, латунные детали.',new:true},
+      {id:'table-ciceron',name:'Письменный стол «Цицерон»',cat:'tables',label:'Столы · Atelier',price:189000,image:'stol-ciceron',dims:'150 × 72 × 76 см',desc:'Кабинетный стол с асимметричной опорой, вставкой из тёмной кожи и тонкой латунной линией по кромке.',story:'«Цицерон» задуман вокруг ритуала письма: свободная поверхность, мягкая кожаная зона под ладонью и одна ясная опора вместо тяжёлой тумбы. Его асимметрия напоминает ораторскую трибуну — но остаётся спокойной частью дома.',material:'Массив дымчатого дуба, кожа, сатинированная латунь.',new:true},
+      {id:'floor-lamp-vesta',name:'Торшер «Веста»',cat:'lighting',label:'Свет · Atelier',price:98000,image:'torsher-vesta',dims:'62 × 42 × 172 см',desc:'Арочная стойка направляет тёплый свет туда, где он нужен, а тяжёлое основание из чёрного травертина удерживает композицию.',story:'Имя «Веста» отсылает к образу домашнего огня. Вместо декоративной роскоши — один точный жест: дуга бронзовой стойки и мягкий круг света над камнем. Природный рисунок камня делает каждый образ визуально особенным.',material:'Чёрный травертин, тёмная бронза, лён, LED 2700 K.',new:true}
     ];
-    const money=n=>new Intl.NumberFormat('ru-RU').format(n)+' ₽';let active='all',query='',cart=JSON.parse(localStorage.getItem('caesar-demo-cart')||'{}'),selected=null;
-    const grid=document.getElementById('productGrid'), count=document.getElementById('resultCount'), modal=document.getElementById('modal'), toast=document.getElementById('toast');
-    function render(){const list=products.filter(p=>(active==='all'||p.cat===active)&&(`${p.name} ${p.label}`).toLowerCase().includes(query.toLowerCase()));count.textContent=`${list.length} ${list.length===1?'предмет':list.length<5?'предмета':'предметов'}`;grid.innerHTML=list.length?list.map(p=>`<article class="product"><div class="product-visual" data-open="${p.id}"><img loading="lazy" src="images/products/${p.image}.jpg" alt="${p.name}">${p.new?'<span class="tag">Новинка</span>':p.sale?'<span class="tag">Специальная цена</span>':''}<button class="heart" data-heart="${p.id}" aria-label="В избранное">♡</button></div><div class="product-info"><div class="product-cat">${p.label}</div><h3>${p.name}</h3><div class="product-bottom"><span class="price">от ${money(p.price)}</span><button class="add" data-add="${p.id}" aria-label="Добавить ${p.name} в корзину">＋</button></div></div></article>`).join(''):'<div class="empty">Ничего не найдено. Попробуй другую категорию.</div>';document.getElementById('cartCount').textContent=Object.values(cart).reduce((a,b)=>a+b,0);}
-    function showToast(msg){toast.textContent=msg;toast.classList.add('show');clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>toast.classList.remove('show'),2500)}
-    function add(id){cart[id]=(cart[id]||0)+1;localStorage.setItem('caesar-demo-cart',JSON.stringify(cart));render();showToast('Добавлено в демо-корзину · '+products.find(p=>p.id===id).name)}
-    function openProduct(id){selected=products.find(p=>p.id===id);if(!selected)return;document.getElementById('modalImage').src=`images/products/${selected.image}.jpg`;document.getElementById('modalImage').alt=selected.name;document.getElementById('modalCategory').textContent=selected.label+' · CAESAR';document.getElementById('modalTitle').textContent=selected.name;document.getElementById('modalPrice').textContent='от '+money(selected.price);document.getElementById('modalDescription').textContent=selected.desc;document.getElementById('modalDimensions').textContent='Габариты: '+selected.dims;modal.classList.add('show');document.body.style.overflow='hidden'}
-    function closeModal(){modal.classList.remove('show');document.body.style.overflow=''}
-    document.getElementById('filters').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;active=b.dataset.cat;document.querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x===b));render()});document.getElementById('search').addEventListener('input',e=>{query=e.target.value;render()});grid.addEventListener('click',e=>{const a=e.target.closest('[data-add]'),h=e.target.closest('[data-heart]'),o=e.target.closest('[data-open]');if(a){e.stopPropagation();add(a.dataset.add)}else if(h){e.stopPropagation();h.classList.toggle('on');h.textContent=h.classList.contains('on')?'♥':'♡';showToast(h.classList.contains('on')?'Добавлено в избранное':'Удалено из избранного')}else if(o)openProduct(o.dataset.open)});document.getElementById('modalClose').onclick=closeModal;modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});document.getElementById('modalAdd').onclick=()=>{if(selected)add(selected.id);closeModal()};document.getElementById('cartBtn').onclick=()=>{const items=Object.entries(cart).filter(([,q])=>q>0).map(([id,q])=>`${products.find(p=>p.id===id).name} × ${q}`).join('\n');showToast(items?`Демо-корзина: ${items}`:'Корзина пока пуста')};document.getElementById('menuBtn').onclick=()=>document.getElementById('navLinks').classList.toggle('open');document.querySelectorAll('.links a').forEach(a=>a.addEventListener('click',()=>document.getElementById('navLinks').classList.remove('open')));render();
+    const money = n => new Intl.NumberFormat('ru-RU').format(n) + ' ₽';
+    const safeRead = (key, fallback) => {
+      try { return JSON.parse(localStorage.getItem(key) || 'null') ?? fallback; }
+      catch { return fallback; }
+    };
+    let active = 'all';
+    let query = '';
+    let cart = safeRead('caesar-demo-cart', {});
+    let favorites = new Set(safeRead('caesar-demo-favorites', []));
+    let compared = safeRead('caesar-demo-compare', []);
+    let selected = null;
+    let tourIndex = 0;
+    const grid = document.getElementById('productGrid');
+    const modal = document.getElementById('modal');
+    const toast = document.getElementById('toast');
+    const byId = id => products.find(p => p.id === id);
+    const catNames = { sofas: 'Диваны', armchairs: 'Кресла', tables: 'Столы', lighting: 'Свет', decor: 'Декор' };
+    const tours = [
+      { image: 'images/black-stone-gold.jpg', title: 'Материал задаёт тон', text: 'Чёрный камень и тёплое золото здесь не декор ради эффекта. Это спокойная основа, на которой читаются дерево, кожа и точный силуэт.' },
+      { image: 'images/products/kreslo-avreliy.jpg', title: 'Аврелий · место для паузы', text: 'Две дуги из ореха собирают кресло в одну непрерывную линию. Коньячная кожа добавляет тепла, а низкая посадка делает предмет камерным.' },
+      { image: 'images/products/stol-ciceron.jpg', title: 'Цицерон · ясность мысли', text: 'Асимметричная опора освобождает пространство для ног. Кожаная вставка задаёт рабочую зону, латунный кант — тонкую точку света.' },
+      { image: 'images/products/torsher-vesta.jpg', title: 'Веста · вечерний свет', text: 'Арочная стойка, льняной абажур и камень с природным рисунком. Свет становится частью композиции, а не просто функцией.' }
+    ];
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => toast.classList.remove('show'), 2700);
+    }
+    function persist() {
+      localStorage.setItem('caesar-demo-cart', JSON.stringify(cart));
+      localStorage.setItem('caesar-demo-favorites', JSON.stringify([...favorites]));
+      localStorage.setItem('caesar-demo-compare', JSON.stringify(compared));
+    }
+    function renderCompareTray() {
+      const tray = document.getElementById('compareTray');
+      tray.hidden = compared.length === 0;
+      document.getElementById('compareCount').textContent = compared.length;
+      document.getElementById('comparePicked').innerHTML = compared.map(id => `<span class="compare-chip">${byId(id)?.name ?? ''}</span>`).join('');
+    }
+    function render() {
+      const list = products.filter(p => (active === 'all' || p.cat === active) && (`${p.name} ${p.label} ${p.desc}`).toLowerCase().includes(query.toLowerCase()));
+      document.getElementById('resultCount').textContent = `${list.length} ${list.length === 1 ? 'предмет' : list.length < 5 ? 'предмета' : 'предметов'}`;
+      grid.innerHTML = list.length ? list.map(p => `
+        <article class="product reveal">
+          <div class="product-visual" data-open="${p.id}">
+            <img loading="lazy" src="images/products/${p.image}.jpg" alt="${p.name}">
+            ${p.new ? '<span class="tag">Atelier · новинка</span>' : p.sale ? '<span class="tag">Специальная цена</span>' : ''}
+            <button class="heart ${favorites.has(p.id) ? 'on' : ''}" data-heart="${p.id}" aria-label="${favorites.has(p.id) ? 'Убрать из подборки' : 'Сохранить в подборку'}">${favorites.has(p.id) ? '♥' : '♡'}</button>
+          </div>
+          <div class="product-info"><div class="product-cat">${p.label}</div><h3>${p.name}</h3>
+            <div class="product-bottom"><span class="price">от ${money(p.price)}</span><div class="product-actions">
+              <button class="compare-btn ${compared.includes(p.id) ? 'selected' : ''}" data-compare="${p.id}" aria-label="Сравнить ${p.name}" title="Добавить к сравнению">⇄</button>
+              <button class="add" data-add="${p.id}" aria-label="Добавить ${p.name} в демо-корзину">＋</button>
+            </div></div>
+          </div>
+        </article>`).join('') : '<div class="empty">Ничего не найдено. Попробуй другую категорию.</div>';
+      document.getElementById('cartCount').textContent = Object.values(cart).reduce((a, b) => a + b, 0);
+      document.getElementById('favoriteCount').textContent = favorites.size;
+      renderCompareTray();
+      observeReveals();
+    }
+    function addToCart(id) {
+      cart[id] = (cart[id] || 0) + 1;
+      persist(); render();
+      showToast(`Добавлено в демо-корзину · ${byId(id).name}`);
+    }
+    function openProduct(id) {
+      selected = byId(id); if (!selected) return;
+      document.getElementById('modalImage').src = `images/products/${selected.image}.jpg`;
+      document.getElementById('modalImage').alt = selected.name;
+      document.getElementById('modalCategory').textContent = `${selected.label} · CAESAR ATELIER`;
+      document.getElementById('modalTitle').textContent = selected.name;
+      document.getElementById('modalPrice').textContent = `от ${money(selected.price)}`;
+      document.getElementById('modalDescription').textContent = selected.desc;
+      document.getElementById('modalDimensions').textContent = `Габариты: ${selected.dims}`;
+      document.getElementById('modalMaterial').textContent = selected.material || '';
+      const storyWrap = document.getElementById('modalStoryWrap');
+      storyWrap.hidden = !selected.story;
+      document.getElementById('modalStory').textContent = selected.story || '';
+      modal.classList.add('show'); document.body.style.overflow = 'hidden';
+    }
+    function closeLayer(id) {
+      document.getElementById(id).classList.remove('show');
+      if (!document.querySelector('.modal-backdrop.show')) document.body.style.overflow = '';
+    }
+    function toggleCompare(id) {
+      if (compared.includes(id)) compared = compared.filter(x => x !== id);
+      else if (compared.length >= 3) return showToast('Для спокойного сравнения выбери не больше трёх предметов.');
+      else compared = [...compared, id];
+      persist(); render();
+    }
+    function openCompare() {
+      const list = compared.map(byId).filter(Boolean);
+      document.getElementById('compareContent').innerHTML = list.length ? `<div class="compare-grid">${list.map(p => `
+        <article class="compare-card"><img src="images/products/${p.image}.jpg" alt="${p.name}"><div class="compare-card-body">
+          <div class="product-cat">${p.label}</div><h3>${p.name}</h3><div class="price">${money(p.price)}</div>
+          <p><b>Размер:</b> ${p.dims}</p><p><b>Материал:</b> ${p.material || 'Смотреть в карточке предмета'}</p>
+          <p>${p.desc}</p><button class="compare-remove" data-remove-compare="${p.id}">Убрать из сравнения</button>
+        </div></article>`).join('')}</div>` : '<p class="selection-empty">Добавь два или три предмета — покажем различия рядом.</p>';
+      document.getElementById('compareModal').classList.add('show'); document.body.style.overflow = 'hidden';
+    }
+    function renderFavorites() {
+      const list = [...favorites].map(byId).filter(Boolean);
+      document.getElementById('favoritesContent').innerHTML = list.length ? `<div class="selection-list">${list.map(p => `
+        <div class="selection-row"><img src="images/products/${p.image}.jpg" alt=""><div><strong>${p.name}</strong><span>${money(p.price)} · ${p.dims}</span></div><button data-unfavorite="${p.id}" aria-label="Убрать ${p.name}">×</button></div>`).join('')}</div>` : '<p class="selection-empty">Сохрани сердцем понравившиеся предметы — они соберутся здесь.</p>';
+      document.getElementById('shareFavorites').disabled = list.length === 0;
+      document.getElementById('shareFavorites').style.opacity = list.length ? '1' : '.45';
+    }
+    function openFavorites() {
+      renderFavorites(); document.getElementById('favoritesModal').classList.add('show'); document.body.style.overflow = 'hidden';
+    }
+    async function shareFavorites() {
+      const ids = [...favorites].filter(id => byId(id));
+      if (!ids.length) return;
+      const url = new URL(window.location.href); url.hash = ''; url.searchParams.set('set', ids.join(','));
+      try {
+        if (navigator.share) await navigator.share({ title: 'Подборка CAESAR FURNITURE', text: 'Предметы, которые я сохранил в CAESAR.', url: url.href });
+        else { await navigator.clipboard.writeText(url.href); showToast('Ссылка на подборку скопирована.'); }
+      } catch { showToast('Не удалось поделиться ссылкой на этом устройстве.'); }
+    }
+    function showRitual(kind) {
+      const sets = {
+        evening: { title: 'Вечер, которому некуда спешить', ids: ['sofa-imperator', 'armchair-avreliy', 'floor-lamp-vesta'] },
+        focus: { title: 'Комната для ясной мысли', ids: ['table-ciceron', 'armchair-avreliy', 'table-lamp-rim'] },
+        pause: { title: 'Тихий угол для себя', ids: ['armchair-senat', 'floor-lamp-vesta', 'vase-lavr'] }
+      };
+      const set = sets[kind];
+      document.querySelectorAll('.ritual').forEach(button => button.classList.toggle('active', button.dataset.ritual === kind));
+      document.getElementById('ritualResult').classList.add('has-results');
+      document.getElementById('ritualResult').innerHTML = `<h3>${set.title}</h3><div class="recommendations">${set.ids.map(id => { const p = byId(id); return `<button class="recommendation" data-open="${p.id}"><img src="images/products/${p.image}.jpg" alt=""><span><strong>${p.name}</strong><small>от ${money(p.price)}</small></span></button>`; }).join('')}</div>`;
+    }
+    function renderTour() {
+      const slide = tours[tourIndex];
+      document.getElementById('tourImage').src = slide.image;
+      document.getElementById('tourImage').alt = slide.title;
+      document.getElementById('tourStep').textContent = `${String(tourIndex + 1).padStart(2, '0')} / ${String(tours.length).padStart(2, '0')}`;
+      document.getElementById('tourTitle').textContent = slide.title;
+      document.getElementById('tourText').textContent = slide.text;
+      document.getElementById('tourProgress').style.width = `${((tourIndex + 1) / tours.length) * 100}%`;
+      document.getElementById('tourPrev').disabled = tourIndex === 0;
+      document.getElementById('tourNext').textContent = tourIndex === tours.length - 1 ? 'К коллекции ↗' : 'Дальше →';
+    }
+    function startTour() {
+      tourIndex = 0; renderTour();
+      document.getElementById('tourModal').classList.add('show'); document.body.style.overflow = 'hidden';
+    }
+    function moveTour(direction) {
+      if (tourIndex === tours.length - 1 && direction > 0) {
+        closeLayer('tourModal'); document.getElementById('catalog').scrollIntoView({ behavior: 'smooth' }); return;
+      }
+      tourIndex = Math.max(0, Math.min(tours.length - 1, tourIndex + direction)); renderTour();
+    }
+    function observeReveals() {
+      if (!('IntersectionObserver' in window)) { document.querySelectorAll('.reveal').forEach(x => x.classList.add('visible')); return; }
+      const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+        if (entry.isIntersecting) { entry.target.classList.add('visible'); observer.unobserve(entry.target); }
+      }), { threshold: .08 });
+      document.querySelectorAll('.reveal:not(.visible)').forEach(el => observer.observe(el));
+    }
+
+    document.getElementById('filters').addEventListener('click', event => {
+      const button = event.target.closest('[data-cat]'); if (!button) return;
+      active = button.dataset.cat;
+      document.querySelectorAll('.filter').forEach(item => item.classList.toggle('active', item === button)); render();
+    });
+    document.getElementById('search').addEventListener('input', event => { query = event.target.value; render(); });
+    grid.addEventListener('click', event => {
+      const add = event.target.closest('[data-add]');
+      const heart = event.target.closest('[data-heart]');
+      const compare = event.target.closest('[data-compare]');
+      const open = event.target.closest('[data-open]');
+      if (add) { event.stopPropagation(); addToCart(add.dataset.add); }
+      else if (heart) { event.stopPropagation(); const id = heart.dataset.heart; favorites.has(id) ? favorites.delete(id) : favorites.add(id); persist(); render(); showToast(favorites.has(id) ? 'Сохранено в личную подборку.' : 'Убрано из подборки.'); }
+      else if (compare) { event.stopPropagation(); toggleCompare(compare.dataset.compare); }
+      else if (open) openProduct(open.dataset.open);
+    });
+    document.getElementById('modalClose').onclick = () => closeLayer('modal');
+    document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => closeLayer(button.dataset.close)));
+    document.querySelectorAll('.modal-backdrop').forEach(layer => layer.addEventListener('click', event => { if (event.target === layer) closeLayer(layer.id); }));
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') document.querySelectorAll('.modal-backdrop.show').forEach(layer => closeLayer(layer.id));
+      if (document.getElementById('tourModal').classList.contains('show') && event.key === 'ArrowRight') moveTour(1);
+      if (document.getElementById('tourModal').classList.contains('show') && event.key === 'ArrowLeft') moveTour(-1);
+    });
+    document.getElementById('modalAdd').onclick = () => { if (selected) addToCart(selected.id); closeLayer('modal'); };
+    document.getElementById('cartBtn').onclick = () => {
+      const items = Object.entries(cart).filter(([, quantity]) => quantity > 0).map(([id, quantity]) => `${byId(id)?.name ?? 'Предмет'} × ${quantity}`).join(' · ');
+      showToast(items ? `Демо-корзина: ${items}` : 'Корзина пока пуста.');
+    };
+    document.getElementById('favoritesBtn').onclick = openFavorites;
+    document.getElementById('shareFavorites').onclick = shareFavorites;
+    document.getElementById('compareOpen').onclick = openCompare;
+    document.getElementById('compareClear').onclick = () => { compared = []; persist(); render(); };
+    document.getElementById('compareContent').addEventListener('click', event => {
+      const button = event.target.closest('[data-remove-compare]'); if (!button) return;
+      compared = compared.filter(id => id !== button.dataset.removeCompare); persist(); renderCompareTray(); openCompare();
+    });
+    document.getElementById('favoritesContent').addEventListener('click', event => {
+      const button = event.target.closest('[data-unfavorite]'); if (!button) return;
+      favorites.delete(button.dataset.unfavorite); persist(); render(); renderFavorites();
+    });
+    document.getElementById('ritualChoices').addEventListener('click', event => {
+      const button = event.target.closest('[data-ritual]'); if (button) showRitual(button.dataset.ritual);
+    });
+    document.getElementById('ritualResult').addEventListener('click', event => {
+      const button = event.target.closest('[data-open]'); if (button) openProduct(button.dataset.open);
+    });
+    document.querySelectorAll('.tour-trigger').forEach(button => button.addEventListener('click', startTour));
+    document.getElementById('tourPrev').onclick = () => moveTour(-1);
+    document.getElementById('tourNext').onclick = () => moveTour(1);
+    document.getElementById('menuBtn').onclick = () => document.getElementById('navLinks').classList.toggle('open');
+    document.querySelectorAll('.links a').forEach(link => link.addEventListener('click', () => document.getElementById('navLinks').classList.remove('open')));
+    render(); observeReveals();
+    const sharedSet = new URLSearchParams(window.location.search).get('set');
+    if (sharedSet) {
+      favorites = new Set(sharedSet.split(',').filter(id => byId(id)));
+      persist(); render();
+      setTimeout(() => { openFavorites(); showToast('Подборка CAESAR, которой поделились с тобой.'); }, 450);
+    }
   </script>
 </body>
 </html>

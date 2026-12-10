@@ -9,7 +9,7 @@ import { NewsletterForm } from "@/components/NewsletterForm";
 import { getCatalog } from "@/lib/catalog";
 import { PROMOTIONS } from "@/lib/promotions";
 
-const FEATURED_IDS = ["sofa-imperator", "armchair-senat", "table-pretor", "floor-lamp-legion"];
+const FEATURED_IDS = ["sofa-imperator", "armchair-avreliy", "table-ciceron", "floor-lamp-vesta"];
 
 export default async function HomePage() {
   const { categories, products } = await getCatalog();

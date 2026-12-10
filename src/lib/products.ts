@@ -32,6 +32,7 @@ export interface Product {
   priceKopecks: number;
   oldPriceKopecks?: number;
   description: string;
+  story?: string;
   composition: string;
   care: string;
   dimensions: ProductDimensions;
@@ -362,6 +363,84 @@ export const PRODUCTS: Product[] = [
     createdAt: "2026-12-03",
     order: 120,
     pairs: ["mirror-triumf", "vase-lavr"],
+  },
+  {
+    id: "armchair-avreliy",
+    slug: "kreslo-avreliy",
+    name: "Кресло «Аврелий»",
+    category: "armchairs",
+    priceKopecks: 13_800_000,
+    description:
+      "Кресло для долгих разговоров и тихого чтения: цельная линия спинки переходит в выразительные деревянные дуги, а низкая посадка делает силуэт камерным и уверенным.",
+    story:
+      "В основе «Аврелия» — образ спокойной силы. Не трон и не парадный жест, а личное место, где можно замедлиться. Две деревянные дуги обнимают мягкую кожаную чашу и собирают весь предмет в одну непрерывную линию.",
+    composition: "Каркас и дуги — массив американского ореха; сиденье и спинка — натуральная кожа; соединения подчеркнуты небольшими латунными деталями.",
+    care: "Кожу очищать сухой мягкой тканью и кондиционером для натуральной кожи. Дерево протирать вдоль волокон; избегать прямого солнца и источников тепла.",
+    dimensions: { width: 84, depth: 88, height: 78 },
+    variants: [
+      { id: "walnut-cognac", name: "Орех · коньячная кожа", colorHex: "#70472F", priceDelta: 0, inStock: true, stock: 1 },
+      { id: "smoked-oak-black", name: "Дымчатый дуб · чёрная кожа", colorHex: "#292725", priceDelta: 1_200_000, inStock: true, stock: 1 },
+    ],
+    images: [PHOTO("kreslo-avreliy")],
+    imageAlts: ["Кресло «Аврелий» с дугами из ореха и коньячной кожей"],
+    cutoutImage: PHOTO("kreslo-avreliy"),
+    tags: ["кресло", "орех", "кожа", "авторский силуэт", "лимитированная серия"],
+    isNew: true,
+    createdAt: "2026-12-10",
+    order: 130,
+    pairs: ["table-ciceron", "floor-lamp-vesta"],
+  },
+  {
+    id: "table-ciceron",
+    slug: "stol-ciceron",
+    name: "Письменный стол «Цицерон»",
+    category: "tables",
+    priceKopecks: 18_900_000,
+    description:
+      "Кабинетный стол с асимметричной опорой, вставкой из тёмной кожи и тонкой латунной линией по кромке. В нём есть место и для работы, и для красивой паузы.",
+    story:
+      "«Цицерон» задуман вокруг ритуала письма: свободная поверхность, мягкая кожаная зона под ладонью и одна ясная опора вместо тяжёлой тумбы. Его асимметрия напоминает ораторскую трибуну — но остаётся спокойной частью дома.",
+    composition: "Столешница и опора — массив дымчатого дуба; рабочая вставка — кожа; тонкий кант — сатинированная латунь.",
+    care: "Кожу протирать сухой тканью; дерево и металл очищать отдельно. Не оставлять воду на поверхности и использовать подставку под горячие предметы.",
+    dimensions: { width: 150, depth: 72, height: 76 },
+    variants: [
+      { id: "smoked-oak-leather", name: "Дымчатый дуб · тёмная кожа", colorHex: "#4A3A2F", priceDelta: 0, inStock: true, stock: 2 },
+      { id: "black-oak-caramel", name: "Чёрный дуб · карамельная кожа", colorHex: "#6B4A32", priceDelta: 900_000, inStock: true, stock: 1 },
+    ],
+    images: [PHOTO("stol-ciceron")],
+    imageAlts: ["Письменный стол «Цицерон» из дымчатого дуба с кожаной вставкой"],
+    cutoutImage: PHOTO("stol-ciceron"),
+    tags: ["письменный стол", "дуб", "кожа", "латунь", "кабинет"],
+    isNew: true,
+    createdAt: "2026-12-10",
+    order: 140,
+    pairs: ["armchair-avreliy", "table-lamp-rim"],
+  },
+  {
+    id: "floor-lamp-vesta",
+    slug: "torsher-vesta",
+    name: "Торшер «Веста»",
+    category: "lighting",
+    priceKopecks: 9_800_000,
+    description:
+      "Арочная стойка направляет тёплый свет туда, где он нужен, а тяжёлое основание из чёрного травертина удерживает композицию. Светильник задуман как тихий центр вечерней комнаты.",
+    story:
+      "Имя «Веста» отсылает к образу домашнего огня. Вместо декоративной роскоши — один точный жест: дуга бронзовой стойки и мягкий круг света над камнем. Вены минерала остаются природным рисунком, поэтому каждое основание визуально неповторимо.",
+    composition: "Основание — чёрный травертин с природными прожилками; стойка — тёмная бронза; абажур — лён цвета слоновой кости; LED 10 Вт, 2700 K.",
+    care: "Камень очищать сухой мягкой тканью без кислотных средств. Льняной абажур очищать щёткой для ткани. Перед уходом отключать светильник от сети.",
+    dimensions: { width: 62, depth: 42, height: 172 },
+    variants: [
+      { id: "dark-bronze", name: "Тёмная бронза · натуральный камень", colorHex: "#4B3B2D", priceDelta: 0, inStock: true, stock: 2 },
+      { id: "aged-brass", name: "Состаренная латунь · натуральный камень", colorHex: "#A17A42", priceDelta: 700_000, inStock: true, stock: 1 },
+    ],
+    images: [PHOTO("torsher-vesta")],
+    imageAlts: ["Торшер «Веста» с каменным основанием и льняным абажуром"],
+    cutoutImage: PHOTO("torsher-vesta"),
+    tags: ["торшер", "травертин", "бронза", "лён", "вечерний свет"],
+    isNew: true,
+    createdAt: "2026-12-10",
+    order: 150,
+    pairs: ["armchair-avreliy", "table-ciceron"],
   },
 ];
 

@@ -50,6 +50,7 @@ export const products = sqliteTable(
     priceKopecks: integer("price_kopecks").notNull(),
     oldPriceKopecks: integer("old_price_kopecks"),
     description: text("description").notNull(),
+    story: text("story").notNull().default(""),
     composition: text("composition").notNull(),
     care: text("care").notNull(),
     width: integer("width").notNull(),
