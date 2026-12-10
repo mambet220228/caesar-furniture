@@ -15,7 +15,6 @@ export default async function HomePage() {
   const { categories, products } = await getCatalog();
   const newest = [...products].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 4);
   const featured = FEATURED_IDS.map((id) => products.find((p) => p.id === id)!).filter(Boolean);
-  const heroProduct = products.find((product) => product.id === "sofa-imperator") ?? products[0];
 
   return (
     <>
@@ -63,40 +62,25 @@ export default async function HomePage() {
           </div>
 
           <div className="relative order-1 lg:order-2">
-            <div
-              aria-hidden
-              className="absolute left-1/2 top-1/2 aspect-square w-[118%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-gold/10"
-            />
-            <div
-              aria-hidden
-              className="absolute left-1/2 top-1/2 aspect-square w-[92%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-gold/15"
-            />
-            <div className="relative overflow-hidden rounded-[2rem] border border-gold/20 bg-stone shadow-2xl shadow-black/50">
-              <img
-                src="/images/rooms/living-room.jpg"
-                alt="Светлая гостиная с тёплым деревянным полом и местом для дизайнерской мебели"
-                width={1200}
-                height={900}
-                fetchPriority="high"
-                decoding="async"
-                className="aspect-[4/3] w-full object-cover"
-              />
-              <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-void/65 via-transparent to-transparent" />
-              {heroProduct ? (
-                <Link
-                  href={`/product/${heroProduct.slug}`}
-                  className="group absolute bottom-4 left-4 right-4 flex items-center justify-between gap-3 rounded-2xl border border-gold/30 bg-void/75 px-4 py-3 backdrop-blur-md transition hover:border-gold/60"
-                >
-                  <span>
-                    <span className="block text-[0.62rem] font-semibold uppercase tracking-[0.22em] text-gold">
-                      Выбор CAESAR
-                    </span>
-                    <span className="mt-1 block font-display text-lg font-bold text-bone">{heroProduct.name}</span>
-                  </span>
-                  <ArrowRight className="h-4 w-4 shrink-0 text-gold transition-transform group-hover:translate-x-1" aria-hidden />
-                </Link>
-              ) : null}
-            </div>
+            <div aria-hidden className="absolute left-1/2 top-1/2 aspect-square w-[118%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-gold/10" />
+            <div aria-hidden className="absolute left-1/2 top-1/2 aspect-square w-[92%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-gold/15" />
+            <figure className="caesar-art-shell relative isolate aspect-[4/3] overflow-hidden rounded-[2rem] border border-gold/40 bg-[#0a0a0b] shadow-[0_32px_100px_rgba(0,0,0,0.72)]" aria-labelledby="caesar-art-title">
+              <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_42%,rgba(194,151,79,0.24),transparent_58%)]" />
+              <div aria-hidden className="absolute inset-0 bg-[url('/images/black-stone-gold.jpg')] bg-cover bg-center opacity-20 mix-blend-screen" />
+              <div aria-hidden className="absolute inset-x-[10%] top-[8%] h-[78%] rounded-full border border-gold/20 shadow-[0_0_45px_rgba(208,169,94,0.08)]" />
+              <div className="caesar-relief-stage" aria-label="Псевдообъёмный бюст Цезаря из чёрного мрамора с золотыми прожилками" role="img">
+                <div aria-hidden className="caesar-relief-extrusion" />
+                <img src="/images/caesar-black-marble.jpg" alt="" width={1200} height={900} fetchPriority="high" decoding="async" className="caesar-relief-image" />
+                <div aria-hidden className="caesar-relief-sheen" />
+              </div>
+              <figcaption id="caesar-art-title" className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-3 rounded-2xl border border-gold/35 bg-[#09090a]/90 px-4 py-3 shadow-2xl backdrop-blur-md">
+                <span>
+                  <span className="block text-[0.6rem] font-semibold uppercase tracking-[0.24em] text-gold">CAESAR · ЧЁРНЫЙ КАМЕНЬ</span>
+                  <span className="mt-1 block font-display text-lg font-bold text-bone">Форма, неподвластная времени.</span>
+                </span>
+                <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-gold/35 text-sm font-semibold text-gold">IV</span>
+              </figcaption>
+            </figure>
           </div>
         </div>
       </section>
