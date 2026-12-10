@@ -13,6 +13,7 @@ app.zip
 node.tar
 app.tar
 node-portable.zip
+/cloudflared.exe
 out/
 build/
 dist/
