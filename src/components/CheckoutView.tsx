@@ -12,11 +12,10 @@ import {
   ShoppingBag,
   Truck,
 } from "lucide-react";
-import { useCart, writeStorage } from "@/components/providers";
+import { useCart, useCatalog, writeStorage } from "@/components/providers";
 import {
   dimensionsLabel,
   priceForVariant,
-  productById,
   variantById,
 } from "@/lib/products";
 import {
@@ -90,6 +89,7 @@ function Field({
 
 export function CheckoutView() {
   const cart = useCart();
+  const { productById } = useCatalog();
   const router = useRouter();
   const [form, setForm] = useState<FormState>(INITIAL);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -211,6 +211,7 @@ export function CheckoutView() {
       if (res.ok && data?.ok) {
         writeStorage(LAST_ORDER_KEY, data, true);
         cart.clear();
+        router.refresh();
         router.push("/order/success");
         return;
       }

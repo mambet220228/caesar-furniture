@@ -7,7 +7,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, Search, X } from "lucide-react";
 import { Dialog } from "@/components/ui/Dialog";
-import { searchProducts, categoryById, inStock, minProductPrice } from "@/lib/products";
+import { searchProducts, inStock, minProductPrice } from "@/lib/products";
+import { useCatalog } from "@/components/providers";
 import { formatKopecks, plural } from "@/lib/money";
 
 const POPULAR = ["диван", "кресло", "дуб", "торшер", "керамика", "чёрный"];
@@ -21,6 +22,7 @@ export function SearchOverlay({
 }) {
   const [query, setQuery] = useState("");
   const router = useRouter();
+  const { products, categoryById } = useCatalog();
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
@@ -32,7 +34,7 @@ export function SearchOverlay({
     }
   }, [open]);
 
-  const results = useMemo(() => searchProducts(query), [query]);
+  const results = useMemo(() => searchProducts(query, products), [query, products]);
   const shown = results.slice(0, 6);
 
   const go = (href: string) => {
@@ -117,7 +119,7 @@ export function SearchOverlay({
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-medium text-bone">{p.name}</span>
                       <span className="block text-xs text-mute">
-                        {categoryById(p.category).name}
+                        {categoryById(p.category)?.name ?? "Каталог"}
                         {!inStock(p) ? " · нет в наличии" : ""}
                       </span>
                     </span>

@@ -6,11 +6,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Heart, Menu, Search, ShoppingBag, UserRound, X } from "lucide-react";
-import { useCart, useFavorites } from "@/components/providers";
+import { useCart, useCatalog, useFavorites } from "@/components/providers";
 import { Dialog } from "@/components/ui/Dialog";
 import { Monogram } from "@/components/Monogram";
 import { SearchOverlay } from "@/components/SearchOverlay";
-import { CATEGORIES } from "@/lib/products";
+
 import { COMPANY } from "@/lib/company";
 
 const NAV = [
@@ -35,6 +35,7 @@ export function Header() {
   const pathname = usePathname();
   const cart = useCart();
   const fav = useFavorites();
+  const { categories } = useCatalog();
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -217,7 +218,7 @@ export function Header() {
             <hr className="gold-hr my-6" />
             <p className="label px-3">Категории</p>
             <ul className="space-y-0.5">
-              {CATEGORIES.map((c) => (
+              {categories.map((c) => (
                 <li key={c.id}>
                   <Link
                     href={`/catalog/${c.id}`}

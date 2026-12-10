@@ -2,10 +2,10 @@ import Link from "next/link";
 import { Info, Mail, MapPin, Phone } from "lucide-react";
 import { Monogram } from "@/components/Monogram";
 import { NewsletterForm } from "@/components/NewsletterForm";
-import { CATEGORIES } from "@/lib/products";
+import type { Category } from "@/lib/products";
 import { COMPANY } from "@/lib/company";
 
-export function Footer() {
+export function Footer({ categories }: { categories: Category[] }) {
   return (
     <footer className="relative z-10 mt-24 border-t border-line/70 bg-void/80 backdrop-blur-sm">
       <div className="gold-hr" />
@@ -35,7 +35,7 @@ export function Footer() {
                 Все товары
               </Link>
             </li>
-            {CATEGORIES.map((c) => (
+            {categories.map((c) => (
               <li key={c.id}>
                 <Link href={`/catalog/${c.id}`} className="text-bone/80 transition hover:text-gold-2">
                   {c.name}

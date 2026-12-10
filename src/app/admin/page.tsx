@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { desc } from "drizzle-orm";
+import { desc, inArray } from "drizzle-orm";
 import {
   ClipboardList,
   CreditCard,
+  DatabaseBackup,
   Mail,
   MapPin,
   Package,
+  PackageSearch,
   Phone,
   Save,
+  Settings,
   ShieldCheck,
   Truck,
   UserRound,
@@ -17,7 +20,8 @@ import {
   Wallet,
 } from "lucide-react";
 import { db, ensureDatabase } from "@/db";
-import { orders, subscribers } from "@/db/schema";
+import { orders, orderStatusHistory, subscribers } from "@/db/schema";
+import { getCatalog } from "@/lib/catalog";
 import { getCurrentUser } from "@/lib/auth";
 import { formatKopecks } from "@/lib/money";
 import { ORDER_STATUSES, orderStatusLabel } from "@/lib/order-status";
@@ -60,21 +64,46 @@ const PAYMENT_LABELS: Record<string, string> = {
   online_demo: "Онлайн (не подключено, без списания)",
 };
 
-export default async function AdminPage() {
+export default async function AdminPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
   const user = await getCurrentUser();
   if (!user) redirect("/login?next=/admin");
   if (user.role !== "admin") redirect("/account");
 
   await ensureDatabase();
-  const [allOrders, allSubscribers] = await Promise.all([
+  const [allOrders, allSubscribers, catalog] = await Promise.all([
     db.select().from(orders).orderBy(desc(orders.createdAt)).limit(200),
     db.select().from(subscribers).orderBy(desc(subscribers.createdAt)).limit(100),
+    getCatalog(),
   ]);
+  const orderIds = allOrders.map((order) => order.id);
+  const historyRows = orderIds.length
+    ? await db
+        .select()
+        .from(orderStatusHistory)
+        .where(inArray(orderStatusHistory.orderId, orderIds))
+        .orderBy(desc(orderStatusHistory.createdAt))
+    : [];
+  const historyByOrder = new Map<string, typeof historyRows>();
+  for (const row of historyRows) {
+    const list = historyByOrder.get(row.orderId) ?? [];
+    list.push(row);
+    historyByOrder.set(row.orderId, list);
+  }
 
   const newOrders = allOrders.filter((order) => order.status === "new").length;
   const revenue = allOrders
     .filter((order) => order.status !== "cancelled")
     .reduce((sum, order) => sum + order.total, 0);
+  const lowStock = catalog.products.reduce(
+    (sum, product) =>
+      sum + product.variants.filter((variant) => variant.inStock && (variant.stock ?? 0) <= 2).length,
+    0
+  );
+  const query = await searchParams;
 
   return (
     <div className="container-app pt-8 lg:pt-10">
@@ -92,12 +121,37 @@ export default async function AdminPage() {
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <nav className="mt-6 flex flex-wrap gap-2" aria-label="Разделы админ-панели">
+        {[
+          { href: "/admin", label: "Заказы", icon: ClipboardList },
+          { href: "/admin/products", label: "Товары и склад", icon: PackageSearch },
+          { href: "/admin/settings", label: "Безопасность", icon: Settings },
+          { href: "/api/admin/backup", label: "Скачать backup", icon: DatabaseBackup },
+        ].map((item) => (
+          <a
+            key={item.href}
+            href={item.href}
+            className="inline-flex min-h-10 items-center gap-2 rounded-full border border-line bg-lift/50 px-4 text-xs font-semibold text-bone/85 transition hover:border-gold/50 hover:text-gold-2"
+          >
+            <item.icon className="h-4 w-4 text-gold" aria-hidden />
+            {item.label}
+          </a>
+        ))}
+      </nav>
+
+      {query.error === "stock" ? (
+        <p className="mt-5 rounded-xl border border-red-400/40 bg-red-400/10 p-4 text-sm text-red-200" role="alert">
+          Недостаточно товара на складе, чтобы возобновить заказ. Сначала пополните остатки.
+        </p>
+      ) : null}
+
+      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {[
           { label: "Всего заказов", value: String(allOrders.length), icon: ClipboardList },
           { label: "Новые заказы", value: String(newOrders), icon: Package },
           { label: "Сумма заказов", value: formatKopecks(revenue), icon: Wallet },
           { label: "Подписчики", value: String(allSubscribers.length), icon: Users },
+          { label: "Мало на складе", value: String(lowStock), icon: PackageSearch },
         ].map((stat) => (
           <div key={stat.label} className="card p-5">
             <div className="flex items-center justify-between gap-3">
@@ -133,6 +187,7 @@ export default async function AdminPage() {
                 delivery.services?.lift ? "подъём на этаж" : null,
                 delivery.services?.assembly ? "сборка мебели" : null,
               ].filter(Boolean);
+              const history = historyByOrder.get(order.id) ?? [];
 
               return (
                 <article key={order.id} className="card p-5 sm:p-6">
@@ -232,6 +287,29 @@ export default async function AdminPage() {
                     </p>
                   ) : null}
 
+                  {history.length > 0 ? (
+                    <div className="mt-5 rounded-xl border border-line bg-lift/30 p-4">
+                      <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-mute">История заказа</h3>
+                      <ol className="mt-3 space-y-3">
+                        {history.map((event) => (
+                          <li key={event.id} className="flex gap-3 text-sm">
+                            <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-gold" aria-hidden />
+                            <div>
+                              <p className="text-bone/90">
+                                {event.fromStatus ? `${orderStatusLabel(event.fromStatus)} → ` : ""}
+                                <span className="font-semibold text-gold-2">{orderStatusLabel(event.toStatus)}</span>
+                              </p>
+                              <p className="mt-0.5 text-xs text-mute">
+                                {new Date(event.createdAt).toLocaleString("ru-RU")} · {event.changedByName}
+                              </p>
+                              {event.comment ? <p className="mt-1 text-xs text-bone/75">{event.comment}</p> : null}
+                            </div>
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                  ) : null}
+
                   <form action={updateOrderStatus} className="mt-5 flex flex-col gap-3 border-t border-line/60 pt-4 sm:flex-row sm:items-end">
                     <input type="hidden" name="id" value={order.id} />
                     <label className="block sm:max-w-56">
@@ -243,6 +321,10 @@ export default async function AdminPage() {
                           </option>
                         ))}
                       </select>
+                    </label>
+                    <label className="block flex-1">
+                      <span className="label">Комментарий к изменению</span>
+                      <input name="comment" maxLength={500} className="input" placeholder="Например: клиент подтвердил доставку" />
                     </label>
                     <button type="submit" className="btn btn-gold !min-h-11 !px-5 !text-[0.64rem]">
                       <Save className="h-4 w-4" aria-hidden />

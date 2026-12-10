@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, inArray } from "drizzle-orm";
 import { ArrowRight, LayoutDashboard, Mail, Phone, UserRound } from "lucide-react";
 import { db, ensureDatabase } from "@/db";
-import { orders } from "@/db/schema";
+import { orderItems, orders, orderStatusHistory } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 import { LogoutButton } from "@/components/LogoutButton";
 import { formatKopecks } from "@/lib/money";
@@ -12,6 +12,26 @@ import { orderStatusLabel } from "@/lib/order-status";
 
 export const metadata: Metadata = { title: "Личный кабинет" };
 export const dynamic = "force-dynamic";
+
+type Delivery = {
+  method?: string;
+  city?: string;
+  address?: string;
+  services?: { lift?: boolean; assembly?: boolean };
+};
+
+const PAYMENT_LABELS: Record<string, string> = {
+  receipt: "При получении",
+  online_demo: "Онлайн (демо, без списания)",
+};
+
+function parseDelivery(value: string): Delivery {
+  try {
+    return JSON.parse(value) as Delivery;
+  } catch {
+    return {};
+  }
+}
 
 export default async function AccountPage() {
   const user = await getCurrentUser();
@@ -23,6 +43,29 @@ export default async function AccountPage() {
     .where(eq(orders.userId, user.id))
     .orderBy(desc(orders.createdAt))
     .limit(20);
+  const ids = userOrders.map((order) => order.id);
+  const [historyRows, itemRows] = ids.length
+    ? await Promise.all([
+        db
+          .select()
+          .from(orderStatusHistory)
+          .where(inArray(orderStatusHistory.orderId, ids))
+          .orderBy(desc(orderStatusHistory.createdAt)),
+        db.select().from(orderItems).where(inArray(orderItems.orderId, ids)),
+      ])
+    : [[], []];
+  const historyByOrder = new Map<string, typeof historyRows>();
+  for (const row of historyRows) {
+    const list = historyByOrder.get(row.orderId) ?? [];
+    list.push(row);
+    historyByOrder.set(row.orderId, list);
+  }
+  const itemsByOrder = new Map<string, typeof itemRows>();
+  for (const row of itemRows) {
+    const list = itemsByOrder.get(row.orderId) ?? [];
+    list.push(row);
+    itemsByOrder.set(row.orderId, list);
+  }
 
   return (
     <div className="container-app pt-8 lg:pt-10">
@@ -83,19 +126,74 @@ export default async function AccountPage() {
               </Link>
             </div>
           ) : (
-            <ul className="mt-5 divide-y divide-line/70">
-              {userOrders.map((order) => (
-                <li key={order.id} className="flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                    <p className="font-semibold text-bone">Заказ {order.orderNumber}</p>
-                    <p className="text-xs text-mute">
-                      {new Date(order.createdAt).toLocaleDateString("ru-RU")} · статус: {orderStatusLabel(order.status)}
-                    </p>
-                  </div>
-                  <p className="font-semibold text-gold-2">{formatKopecks(order.total)}</p>
-                </li>
-              ))}
-            </ul>
+            <div className="mt-5 space-y-3">
+              {userOrders.map((order) => {
+                const delivery = parseDelivery(order.delivery);
+                const history = historyByOrder.get(order.id) ?? [];
+                const items = itemsByOrder.get(order.id) ?? [];
+                return (
+                  <details key={order.id} className="group rounded-2xl border border-line bg-lift/30 p-4 open:border-gold/40">
+                    <summary className="cursor-pointer list-none">
+                      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                          <p className="font-semibold text-bone">Заказ {order.orderNumber}</p>
+                          <p className="text-xs text-mute">
+                            {new Date(order.createdAt).toLocaleDateString("ru-RU")} · {orderStatusLabel(order.status)}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <p className="font-semibold text-gold-2">{formatKopecks(order.total)}</p>
+                          <span className="text-xs text-gold transition group-open:rotate-180" aria-hidden>⌄</span>
+                        </div>
+                      </div>
+                    </summary>
+                    <div className="mt-4 grid gap-4 border-t border-line/60 pt-4 lg:grid-cols-2">
+                      <div>
+                        <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-mute">Состав заказа</h3>
+                        <ul className="mt-2 space-y-2 text-sm">
+                          {items.map((item) => (
+                            <li key={item.id} className="flex justify-between gap-3">
+                              <span className="text-bone/90">
+                                {item.name}
+                                <span className="block text-xs text-mute">{item.variantName} · {item.qty} шт.</span>
+                              </span>
+                              <span className="shrink-0 text-bone">{formatKopecks(item.sumKopecks)}</span>
+                            </li>
+                          ))}
+                        </ul>
+                        <p className="mt-3 text-xs text-mute">
+                          {delivery.method === "pickup"
+                            ? "Самовывоз из шоурума"
+                            : [delivery.city, delivery.address].filter(Boolean).join(", ") || "Курьерская доставка"}
+                        </p>
+                        <p className="mt-1 text-xs text-mute">Оплата: {PAYMENT_LABELS[order.payment] ?? order.payment}</p>
+                        {order.comment ? <p className="mt-2 text-xs text-bone/75">Комментарий: {order.comment}</p> : null}
+                      </div>
+                      <div>
+                        <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-mute">Статусы</h3>
+                        <ol className="mt-2 space-y-2">
+                          {history.map((event) => (
+                            <li key={event.id} className="flex gap-2.5 text-sm">
+                              <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-gold" aria-hidden />
+                              <div>
+                                <p className="text-bone/90">
+                                  {event.fromStatus ? `${orderStatusLabel(event.fromStatus)} → ` : ""}
+                                  <span className="font-semibold text-gold-2">{orderStatusLabel(event.toStatus)}</span>
+                                </p>
+                                <p className="text-xs text-mute">
+                                  {new Date(event.createdAt).toLocaleString("ru-RU")} · {event.changedByName}
+                                </p>
+                                {event.comment ? <p className="mt-0.5 text-xs text-bone/75">{event.comment}</p> : null}
+                              </div>
+                            </li>
+                          ))}
+                        </ol>
+                      </div>
+                    </div>
+                  </details>
+                );
+              })}
+            </div>
           )}
         </section>
       </div>

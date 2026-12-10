@@ -31,6 +31,7 @@ export const sessions = sqliteTable(
 export const categories = sqliteTable("categories", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
+  short: text("short").notNull().default(""),
   slug: text("slug").notNull().unique(),
   description: text("description").notNull().default(""),
   image: text("image").notNull().default(""),
@@ -55,6 +56,8 @@ export const products = sqliteTable(
     depth: integer("depth").notNull(),
     height: integer("height").notNull(),
     tags: text("tags").notNull().default("[]"),
+    cutoutImage: text("cutout_image").notNull().default(""),
+    pairs: text("pairs").notNull().default("[]"),
     isNew: integer("is_new", { mode: "boolean" }).notNull().default(false),
     createdAt: text("created_at").notNull(),
     sortOrder: integer("sort_order").notNull().default(0),
@@ -126,6 +129,7 @@ export const orders = sqliteTable(
     services: integer("services").notNull().default(0),
     total: integer("total").notNull(),
     status: text("status").notNull().default("new"),
+    stockRestored: integer("stock_restored", { mode: "boolean" }).notNull().default(false),
     createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
   },
   (table) => [index("orders_user_idx").on(table.userId)]
@@ -147,6 +151,46 @@ export const orderItems = sqliteTable(
     sumKopecks: integer("sum_kopecks").notNull(),
   },
   (table) => [index("order_items_order_idx").on(table.orderId)]
+);
+
+export const orderStatusHistory = sqliteTable(
+  "order_status_history",
+  {
+    id: text("id").primaryKey(),
+    orderId: text("order_id")
+      .notNull()
+      .references(() => orders.id, { onDelete: "cascade" }),
+    fromStatus: text("from_status"),
+    toStatus: text("to_status").notNull(),
+    changedByUserId: text("changed_by_user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    changedByName: text("changed_by_name").notNull().default("Система"),
+    comment: text("comment").notNull().default(""),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
+  },
+  (table) => [
+    index("order_status_history_order_idx").on(table.orderId),
+    index("order_status_history_created_idx").on(table.createdAt),
+  ]
+);
+
+export const stockMovements = sqliteTable(
+  "stock_movements",
+  {
+    id: text("id").primaryKey(),
+    productId: text("product_id").notNull(),
+    variantId: text("variant_id").notNull(),
+    change: integer("change").notNull(),
+    reason: text("reason").notNull(),
+    orderId: text("order_id").references(() => orders.id, { onDelete: "set null" }),
+    comment: text("comment").notNull().default(""),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
+  },
+  (table) => [
+    index("stock_movements_variant_idx").on(table.variantId),
+    index("stock_movements_created_idx").on(table.createdAt),
+  ]
 );
 
 export const subscribers = sqliteTable("subscribers", {

@@ -6,14 +6,16 @@ import { Reveal } from "@/components/Reveal";
 import { ProductCard } from "@/components/ProductCard";
 import { RecentlyViewed } from "@/components/RecentlyViewed";
 import { NewsletterForm } from "@/components/NewsletterForm";
-import { CATEGORIES, PRODUCTS, productsByCategory } from "@/lib/products";
+import { getCatalog } from "@/lib/catalog";
 import { PROMOTIONS } from "@/lib/promotions";
 
 const FEATURED_IDS = ["sofa-imperator", "armchair-senat", "table-pretor", "floor-lamp-legion"];
 
-export default function HomePage() {
-  const newest = [...PRODUCTS].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 4);
-  const featured = FEATURED_IDS.map((id) => PRODUCTS.find((p) => p.id === id)!).filter(Boolean);
+export default async function HomePage() {
+  const { categories, products } = await getCatalog();
+  const newest = [...products].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 4);
+  const featured = FEATURED_IDS.map((id) => products.find((p) => p.id === id)!).filter(Boolean);
+  const heroProduct = products.find((product) => product.id === "sofa-imperator") ?? products[0];
 
   return (
     <>
@@ -80,18 +82,20 @@ export default function HomePage() {
                 className="aspect-[4/3] w-full object-cover"
               />
               <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-void/65 via-transparent to-transparent" />
-              <Link
-                href="/product/divan-imperator"
-                className="group absolute bottom-4 left-4 right-4 flex items-center justify-between gap-3 rounded-2xl border border-gold/30 bg-void/75 px-4 py-3 backdrop-blur-md transition hover:border-gold/60"
-              >
-                <span>
-                  <span className="block text-[0.62rem] font-semibold uppercase tracking-[0.22em] text-gold">
-                    Выбор CAESAR
+              {heroProduct ? (
+                <Link
+                  href={`/product/${heroProduct.slug}`}
+                  className="group absolute bottom-4 left-4 right-4 flex items-center justify-between gap-3 rounded-2xl border border-gold/30 bg-void/75 px-4 py-3 backdrop-blur-md transition hover:border-gold/60"
+                >
+                  <span>
+                    <span className="block text-[0.62rem] font-semibold uppercase tracking-[0.22em] text-gold">
+                      Выбор CAESAR
+                    </span>
+                    <span className="mt-1 block font-display text-lg font-bold text-bone">{heroProduct.name}</span>
                   </span>
-                  <span className="mt-1 block font-display text-lg font-bold text-bone">Диван «Император»</span>
-                </span>
-                <ArrowRight className="h-4 w-4 shrink-0 text-gold transition-transform group-hover:translate-x-1" aria-hidden />
-              </Link>
+                  <ArrowRight className="h-4 w-4 shrink-0 text-gold transition-transform group-hover:translate-x-1" aria-hidden />
+                </Link>
+              ) : null}
             </div>
           </div>
         </div>
@@ -114,7 +118,7 @@ export default function HomePage() {
           </div>
         </Reveal>
         <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-5">
-          {CATEGORIES.map((c, i) => (
+          {categories.map((c, i) => (
             <Reveal key={c.id} delay={i * 70}>
               <Link
                 href={`/catalog/${c.id}`}
@@ -134,7 +138,7 @@ export default function HomePage() {
                 <div className="absolute inset-x-0 bottom-0 p-4">
                   <p className="font-display text-[1.02rem] font-bold leading-tight text-bone">{c.short}</p>
                   <p className="mt-1 flex items-center gap-1.5 text-xs text-mute">
-                    {productsByCategory(c.id).length} поз.
+                    {products.filter((product) => product.category === c.id).length} поз.
                     <ArrowRight
                       className="h-3.5 w-3.5 text-gold opacity-0 transition group-hover:translate-x-1 group-hover:opacity-100"
                       aria-hidden

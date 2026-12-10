@@ -18,9 +18,8 @@ import {
 } from "lucide-react";
 import { Dialog } from "@/components/ui/Dialog";
 import { SizeGuide } from "@/components/SizeGuide";
-import { useCart, useFavorites, useRecent, useToast } from "@/components/providers";
+import { useCart, useCatalog, useFavorites, useRecent, useToast } from "@/components/providers";
 import {
-  categoryById,
   discountPercent,
   dimensionsLabel,
   priceForVariant,
@@ -127,6 +126,7 @@ export function ProductView({
   const fav = useFavorites();
   const toast = useToast();
   const recent = useRecent();
+  const { categoryById } = useCatalog();
 
   const firstAvailable = product.variants.find((v) => v.inStock) ?? product.variants[0];
   const [index, setIndex] = useState(0);
@@ -277,8 +277,8 @@ export function ProductView({
       {/* --------------------- Информация --------------------- */}
       <div className="lg:sticky lg:top-28 lg:self-start">
         <p className="eyebrow mb-2">
-          <Link href={`/catalog/${category.id}`} className="transition hover:text-gold-2">
-            {category.name}
+          <Link href={category ? `/catalog/${category.id}` : "/catalog"} className="transition hover:text-gold-2">
+            {category?.name ?? "Каталог"}
           </Link>
         </p>
         <h1 className="h-display text-[clamp(1.7rem,4.5vw,2.7rem)]">{product.name}</h1>

@@ -416,27 +416,30 @@ export function productsByCategory(category: CategoryId): Product[] {
   return PRODUCTS.filter((p) => p.category === category);
 }
 
-export function relatedProducts(product: Product, count = 4): Product[] {
-  const same = PRODUCTS.filter((p) => p.id !== product.id && p.category === product.category);
-  const others = PRODUCTS.filter(
-    (p) => p.id !== product.id && p.category !== product.category
-  ).sort((a, b) => a.order - b.order);
+export function relatedProducts(product: Product, count = 4, list: Product[] = PRODUCTS): Product[] {
+  const same = list.filter((p) => p.id !== product.id && p.category === product.category);
+  const others = list
+    .filter((p) => p.id !== product.id && p.category !== product.category)
+    .sort((a, b) => a.order - b.order);
   return [...same, ...others].slice(0, count);
 }
 
-export function pairedProducts(product: Product, count = 4): Product[] {
+export function pairedProducts(product: Product, count = 4, list: Product[] = PRODUCTS): Product[] {
+  const byId = new Map(list.map((item) => [item.id, item]));
   const byPairs = (product.pairs ?? [])
-    .map((id) => productById(id))
+    .map((id) => byId.get(id))
     .filter((p): p is Product => Boolean(p))
     .filter((p) => inStock(p));
   if (byPairs.length >= 2) return byPairs.slice(0, count);
-  const fallback = PRODUCTS.filter(
-    (p) =>
-      p.id !== product.id &&
-      p.category !== product.category &&
-      !byPairs.some((b) => b.id === p.id) &&
-      inStock(p)
-  ).sort((a, b) => a.order - b.order);
+  const fallback = list
+    .filter(
+      (p) =>
+        p.id !== product.id &&
+        p.category !== product.category &&
+        !byPairs.some((b) => b.id === p.id) &&
+        inStock(p)
+    )
+    .sort((a, b) => a.order - b.order);
   return [...byPairs, ...fallback].slice(0, count);
 }
 

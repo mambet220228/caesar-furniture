@@ -1,15 +1,17 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
+import { sql } from "drizzle-orm";
 import { db, ensureDatabase } from "@/db";
-import { orderItems as orderItemsTable, orders } from "@/db/schema";
-import { getCurrentUser } from "@/lib/auth";
 import {
-  dimensionsLabel,
-  priceForVariant,
-  productById,
-  variantById,
-  variantStock,
-} from "@/lib/products";
+  orderItems as orderItemsTable,
+  orders,
+  orderStatusHistory,
+  stockMovements,
+} from "@/db/schema";
+import { getCurrentUser } from "@/lib/auth";
+import { getCatalog } from "@/lib/catalog";
+import { dimensionsLabel, priceForVariant, variantStock } from "@/lib/products";
 import {
   computeTotals,
   validatePromo,
@@ -31,14 +33,20 @@ interface IncomingLine {
   qty?: unknown;
 }
 
+class StockError extends Error {}
+
 function clean(value: unknown, max = 200): string {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
 }
 
 function orderNumber(): string {
   const t = Date.now().toString(36).toUpperCase();
-  const r = Math.random().toString(36).toUpperCase().slice(2, 4);
+  const r = randomUUID().replace(/[-]/g, "").slice(0, 4).toUpperCase();
   return `CS-${t}${r}`;
+}
+
+function storedVariantId(productId: string, variantId: string) {
+  return `${productId}:${variantId}`;
 }
 
 export async function POST(req: Request) {
@@ -87,18 +95,20 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, errors }, { status: 400 });
   }
 
-  // ---------- Позиции: цены и остатки берём только из серверного каталога ----------
+  // ---------- Позиции: цены и остатки берём только из SQLite ----------
+  const { products } = await getCatalog();
+  const productById = new Map(products.map((product) => [product.id, product]));
   const rawLines = Array.isArray(body.items) ? (body.items as IncomingLine[]) : [];
   const merged = new Map<string, { productId: string; variantId: string; qty: number }>();
-  for (const l of rawLines.slice(0, 50)) {
-    const product = productById(clean(l?.productId, 64));
+  for (const line of rawLines.slice(0, 50)) {
+    const product = productById.get(clean(line?.productId, 64));
     if (!product) continue;
-    const requestedVariant = clean(l?.variantId, 40);
-    const fallbackVariant = product.variants.find((v) => variantStock(product, v.id) > 0);
+    const requestedVariant = clean(line?.variantId, 80);
+    const fallbackVariant = product.variants.find((variant) => variantStock(product, variant.id) > 0);
     const variantId =
       variantStock(product, requestedVariant) > 0 ? requestedVariant : fallbackVariant?.id;
     if (!variantId) continue;
-    const qty = Math.min(20, Math.max(1, Math.floor(Number(l?.qty) || 1)));
+    const qty = Math.min(20, Math.max(1, Math.floor(Number(line?.qty) || 1)));
     const key = `${product.id}|${variantId}`;
     const prev = merged.get(key);
     merged.set(key, {
@@ -115,27 +125,27 @@ export async function POST(req: Request) {
     );
   }
 
-  const stockIssues = lines.filter((l) => {
-    const p = productById(l.productId)!;
-    return variantStock(p, l.variantId) < l.qty;
+  const stockIssues = lines.filter((line) => {
+    const product = productById.get(line.productId)!;
+    return variantStock(product, line.variantId) < line.qty;
   });
   if (stockIssues.length) {
     return NextResponse.json(
       {
         ok: false,
         code: "STOCK",
-        issues: stockIssues.map((l) => ({ productId: l.productId, variantId: l.variantId })),
+        issues: stockIssues.map((line) => ({ productId: line.productId, variantId: line.variantId })),
       },
       { status: 409 }
     );
   }
 
   // ---------- Промокод и услуги проверяем на сервере ----------
-  const priced = lines.map((l) => {
-    const p = productById(l.productId)!;
-    return { priceKopecks: priceForVariant(p, l.variantId), qty: l.qty };
+  const priced = lines.map((line) => {
+    const product = productById.get(line.productId)!;
+    return { priceKopecks: priceForVariant(product, line.variantId), qty: line.qty };
   });
-  const subtotal = priced.reduce((s, l) => s + l.priceKopecks * l.qty, 0);
+  const subtotal = priced.reduce((sum, line) => sum + line.priceKopecks * line.qty, 0);
   if (promoRaw) {
     const check = validatePromo(promoRaw, subtotal);
     if (!check.ok) {
@@ -148,41 +158,53 @@ export async function POST(req: Request) {
   const totals = computeTotals(priced, promoRaw || null, method, services);
   const number = orderNumber();
 
-  const orderItems = lines.map((l) => {
-    const p = productById(l.productId)!;
-    const variant = variantById(p, l.variantId) ?? p.variants[0];
+  const orderItems = lines.map((line) => {
+    const product = productById.get(line.productId)!;
+    const variant = product.variants.find((item) => item.id === line.variantId) ?? product.variants[0];
     return {
-      name: p.name,
+      name: product.name,
       variant: variant.name,
-      dimensions: dimensionsLabel(p),
-      qty: l.qty,
-      sum: priceForVariant(p, l.variantId) * l.qty,
+      dimensions: dimensionsLabel(product),
+      qty: line.qty,
+      sum: priceForVariant(product, line.variantId) * line.qty,
     };
   });
 
-  // ---------- Сохранение заказа в SQLite (одна атомарная операция) ----------
+  // ---------- Заказ, списание остатков и история — одна транзакция ----------
   try {
     await ensureDatabase();
     const user = await getCurrentUser();
     const orderId = randomUUID();
-    const itemRows = lines.map((line, index) => {
-      const product = productById(line.productId)!;
-      const unitPrice = priceForVariant(product, line.variantId);
-      return {
-        id: randomUUID(),
-        orderId,
-        productId: line.productId,
-        variantId: line.variantId,
-        name: orderItems[index].name,
-        variantName: orderItems[index].variant,
-        qty: line.qty,
-        priceKopecks: unitPrice,
-        sumKopecks: unitPrice * line.qty,
-      };
-    });
 
-    await db.batch([
-      db.insert(orders).values({
+    await db.transaction(async (tx) => {
+      for (const line of lines) {
+        const result = await tx.run(sql`
+          UPDATE product_variants
+          SET stock = stock - ${line.qty},
+              in_stock = CASE WHEN stock - ${line.qty} > 0 THEN 1 ELSE 0 END
+          WHERE id = ${storedVariantId(line.productId, line.variantId)}
+            AND stock >= ${line.qty}
+        `);
+        if (Number(result.rowsAffected) !== 1) throw new StockError();
+      }
+
+      const itemRows = lines.map((line, index) => {
+        const product = productById.get(line.productId)!;
+        const unitPrice = priceForVariant(product, line.variantId);
+        return {
+          id: randomUUID(),
+          orderId,
+          productId: line.productId,
+          variantId: storedVariantId(line.productId, line.variantId),
+          name: orderItems[index].name,
+          variantName: orderItems[index].variant,
+          qty: line.qty,
+          priceKopecks: unitPrice,
+          sumKopecks: unitPrice * line.qty,
+        };
+      });
+
+      await tx.insert(orders).values({
         id: orderId,
         orderNumber: number,
         userId: user?.id ?? null,
@@ -197,10 +219,42 @@ export async function POST(req: Request) {
         shipping: totals.shipping,
         services: totals.services,
         total: totals.total,
-      }),
-      db.insert(orderItemsTable).values(itemRows),
-    ]);
+        status: "new",
+        stockRestored: false,
+      });
+      await tx.insert(orderItemsTable).values(itemRows);
+      await tx.insert(orderStatusHistory).values({
+        id: randomUUID(),
+        orderId,
+        fromStatus: null,
+        toStatus: "new",
+        changedByUserId: user?.id ?? null,
+        changedByName: user?.fullName ?? "Покупатель",
+        comment: "Заказ создан",
+      });
+      await tx.insert(stockMovements).values(
+        lines.map((line) => ({
+          id: randomUUID(),
+          productId: line.productId,
+          variantId: storedVariantId(line.productId, line.variantId),
+          change: -line.qty,
+          reason: "order",
+          orderId,
+          comment: `Заказ ${number}`,
+        }))
+      );
+    });
   } catch (error) {
+    if (error instanceof StockError) {
+      return NextResponse.json(
+        {
+          ok: false,
+          code: "STOCK",
+          issues: lines.map((line) => ({ productId: line.productId, variantId: line.variantId })),
+        },
+        { status: 409 }
+      );
+    }
     console.error("order_persist", error);
     return NextResponse.json(
       {
@@ -211,6 +265,8 @@ export async function POST(req: Request) {
       { status: 503 }
     );
   }
+
+  revalidatePath("/", "layout");
 
   return NextResponse.json({
     ok: true,

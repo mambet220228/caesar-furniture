@@ -14,7 +14,13 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, Info, AlertTriangle, X } from "lucide-react";
-import { priceForVariant, productById, variantStock, type Product } from "@/lib/products";
+import {
+  priceForVariant,
+  variantStock,
+  type Category,
+  type Product,
+} from "@/lib/products";
+import type { Catalog } from "@/lib/catalog";
 import {
   computeTotals,
   type DeliveryMethod,
@@ -174,6 +180,43 @@ function ToastProvider({ children }: { children: ReactNode }) {
 }
 
 /* ------------------------------------------------------------------ */
+/*  Каталог из SQLite                                                  */
+/* ------------------------------------------------------------------ */
+
+interface CatalogCtx {
+  categories: Category[];
+  products: Product[];
+  productById: (id: string) => Product | undefined;
+  productBySlug: (slug: string) => Product | undefined;
+  categoryById: (id: string) => Category | undefined;
+}
+
+const CatalogContext = createContext<CatalogCtx | null>(null);
+
+function CatalogProvider({ catalog, children }: { catalog: Catalog; children: ReactNode }) {
+  const value = useMemo<CatalogCtx>(() => {
+    const byId = new Map(catalog.products.map((product) => [product.id, product]));
+    const bySlug = new Map(catalog.products.map((product) => [product.slug, product]));
+    const byCategory = new Map<string, Category>(catalog.categories.map((category) => [category.id, category]));
+    return {
+      categories: catalog.categories,
+      products: catalog.products,
+      productById: (id: string) => byId.get(id),
+      productBySlug: (slug: string) => bySlug.get(slug),
+      categoryById: (id: string) => byCategory.get(id),
+    };
+  }, [catalog]);
+
+  return <CatalogContext.Provider value={value}>{children}</CatalogContext.Provider>;
+}
+
+export function useCatalog(): CatalogCtx {
+  const ctx = useContext(CatalogContext);
+  if (!ctx) throw new Error("useCatalog вне CatalogProvider");
+  return ctx;
+}
+
+/* ------------------------------------------------------------------ */
 /*  Корзина                                                            */
 /* ------------------------------------------------------------------ */
 
@@ -206,14 +249,15 @@ interface CartCtx {
 const CART_KEY = "caesar_cart_v2";
 const CartContext = createContext<CartCtx | null>(null);
 
-function sanitizeCart(raw: unknown): CartState {
+function sanitizeCart(raw: unknown, products: Product[]): CartState {
   const empty: CartState = { lines: [], promo: null };
   if (!raw || typeof raw !== "object") return empty;
   const state = raw as Partial<CartState>;
+  const byId = new Map(products.map((product) => [product.id, product]));
   const merged = new Map<string, CartLine>();
   for (const l of Array.isArray(state.lines) ? state.lines : []) {
     if (!l || typeof l !== "object") continue;
-    const product = productById(String(l.productId ?? ""));
+    const product = byId.get(String(l.productId ?? ""));
     if (!product) continue; // товар удалён из каталога
     const requestedVariant = String(l.variantId ?? "");
     const fallbackVariant = product.variants.find((v) => variantStock(product, v.id) > 0);
@@ -243,13 +287,14 @@ export function cartLineKey(l: Pick<CartLine, "productId" | "variantId">) {
 }
 
 function CartProvider({ children }: { children: ReactNode }) {
+  const { products, productById } = useCatalog();
   const [state, setState] = useState<CartState>({ lines: [], promo: null });
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    setState(sanitizeCart(readStorage(CART_KEY)));
+    setState(sanitizeCart(readStorage(CART_KEY), products));
     setReady(true);
-  }, []);
+  }, [products]);
 
   useEffect(() => {
     if (ready) writeStorage(CART_KEY, state);
@@ -287,7 +332,7 @@ function CartProvider({ children }: { children: ReactNode }) {
         })
         .filter((l) => l.qty > 0),
     }));
-  }, []);
+  }, [productById]);
 
   const removeLine = useCallback((key: string) => {
     setState((s) => ({ ...s, lines: s.lines.filter((l) => cartLineKey(l) !== key) }));
@@ -316,7 +361,7 @@ function CartProvider({ children }: { children: ReactNode }) {
         method,
         services
       ),
-    [state]
+    [state, productById]
   );
 
   const value = useMemo<CartCtx>(
@@ -361,6 +406,7 @@ const FAV_KEY = "caesar_fav_v1";
 const FavContext = createContext<FavCtx | null>(null);
 
 function FavProvider({ children }: { children: ReactNode }) {
+  const { productById } = useCatalog();
   const [ids, setIds] = useState<string[]>([]);
   const [ready, setReady] = useState(false);
 
@@ -372,7 +418,7 @@ function FavProvider({ children }: { children: ReactNode }) {
         : []
     );
     setReady(true);
-  }, []);
+  }, [productById]);
 
   useEffect(() => {
     if (ready) writeStorage(FAV_KEY, ids);
@@ -456,14 +502,22 @@ export function useRecent(): RecentCtx {
 
 export { readStorage, writeStorage, removeStorage };
 
-export function AppProviders({ children }: { children: ReactNode }) {
+export function AppProviders({
+  catalog,
+  children,
+}: {
+  catalog: Catalog;
+  children: ReactNode;
+}) {
   return (
     <ToastProvider>
-      <CartProvider>
-        <FavProvider>
-          <RecentProvider>{children}</RecentProvider>
-        </FavProvider>
-      </CartProvider>
+      <CatalogProvider catalog={catalog}>
+        <CartProvider>
+          <FavProvider>
+            <RecentProvider>{children}</RecentProvider>
+          </FavProvider>
+        </CartProvider>
+      </CatalogProvider>
     </ToastProvider>
   );
 }

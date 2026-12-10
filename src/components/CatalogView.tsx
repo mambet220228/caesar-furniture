@@ -7,14 +7,13 @@ import { Dialog } from "@/components/ui/Dialog";
 import { ProductCard } from "@/components/ProductCard";
 import { Monogram } from "@/components/Monogram";
 import {
-  CATEGORIES,
-  PRODUCTS,
-  categoryById,
   inStock,
   minProductPrice,
+  type Category,
   type CategoryId,
   type Product,
 } from "@/lib/products";
+import { useCatalog } from "@/components/providers";
 import { plural } from "@/lib/money";
 
 export type SortId = "curated" | "new" | "price-asc" | "price-desc";
@@ -45,9 +44,6 @@ const FINISH_FILTERS = [
 ] as const;
 
 const FINISH_IDS = new Set<string>(FINISH_FILTERS.map((f) => f.id));
-const PRICE_MIN = Math.floor(Math.min(...PRODUCTS.map(minProductPrice)) / 100 / 1000) * 1000;
-const PRICE_MAX = Math.ceil(Math.max(...PRODUCTS.map(minProductPrice)) / 100 / 1000) * 1000;
-const CATEGORY_IDS = new Set(CATEGORIES.map((c) => c.id));
 const SORT_IDS = new Set(SORTS.map((s) => s.id));
 
 function emptyFilters(category: CategoryId | null = null): Filters {
@@ -69,7 +65,7 @@ function parseFilters(sp: URLSearchParams, locked: CategoryId | null): Filters {
   if (q) f.q = q.slice(0, 80);
   if (!locked) {
     const c = sp.get("category");
-    if (c && CATEGORY_IDS.has(c as CategoryId)) f.category = c as CategoryId;
+    if (c) f.category = c as CategoryId;
   }
   const finishes = sp.get("finishes");
   if (finishes) f.finishes = finishes.split(",").filter((id) => FINISH_IDS.has(id));
@@ -103,14 +99,15 @@ function matchesFinish(product: Product, finishId: string): boolean {
   return product.variants.some((variant) => filter.pattern.test(variant.name));
 }
 
-function applyFilters(f: Filters): Product[] {
+function applyFilters(f: Filters, products: Product[], categories: Category[]): Product[] {
   const q = f.q.trim().toLowerCase();
   const words = q ? q.split(/\s+/) : [];
   let min = f.min.trim() ? Math.max(0, Math.floor(Number(f.min))) : null;
   let max = f.max.trim() ? Math.max(0, Math.floor(Number(f.max))) : null;
   if (min !== null && max !== null && min > max) [min, max] = [max, min];
+  const categoryNames = new Map(categories.map((category) => [category.id, category.name]));
 
-  let list = PRODUCTS.filter((p) => {
+  let list = products.filter((p) => {
     if (f.category && p.category !== f.category) return false;
     if (f.finishes.length && !f.finishes.some((id) => matchesFinish(p, id))) return false;
     const price = minProductPrice(p);
@@ -121,7 +118,7 @@ function applyFilters(f: Filters): Product[] {
     if (words.length) {
       const hay = [
         p.name,
-        categoryById(p.category).name,
+        categoryNames.get(p.category) ?? "",
         p.description,
         p.composition,
         ...p.tags,
@@ -166,11 +163,17 @@ function FilterFields({
   onChange,
   idPrefix,
   showCategories,
+  categories,
+  priceMin,
+  priceMax,
 }: {
   value: Filters;
   onChange: (f: Filters) => void;
   idPrefix: string;
   showCategories: boolean;
+  categories: Category[];
+  priceMin: number;
+  priceMax: number;
 }) {
   const set = (patch: Partial<Filters>) => onChange({ ...value, ...patch });
   const toggleInList = (list: string[], item: string) =>
@@ -201,7 +204,7 @@ function FilterFields({
         <fieldset>
           <legend className="label">Категория</legend>
           <div className="flex flex-wrap gap-2">
-            {CATEGORIES.map((c) => (
+            {categories.map((c) => (
               <button
                 key={c.id}
                 type="button"
@@ -225,7 +228,7 @@ function FilterFields({
             inputMode="numeric"
             value={value.min}
             onChange={(e) => set({ min: e.target.value.replace(/[^\d]/g, "").slice(0, 8) })}
-            placeholder={String(PRICE_MIN)}
+            placeholder={String(priceMin)}
             className="input"
           />
           <span aria-hidden className="text-mute">—</span>
@@ -235,7 +238,7 @@ function FilterFields({
             inputMode="numeric"
             value={value.max}
             onChange={(e) => set({ max: e.target.value.replace(/[^\d]/g, "").slice(0, 8) })}
-            placeholder={String(PRICE_MAX)}
+            placeholder={String(priceMax)}
             className="input"
           />
         </div>
@@ -310,6 +313,10 @@ export function CatalogView({
   const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
+  const { products, categories, categoryById } = useCatalog();
+  const priceValues = products.map(minProductPrice);
+  const priceMin = priceValues.length ? Math.floor(Math.min(...priceValues) / 100 / 1000) * 1000 : 0;
+  const priceMax = priceValues.length ? Math.ceil(Math.max(...priceValues) / 100 / 1000) * 1000 : 0;
 
   const [filters, setFilters] = useState<Filters>(() => parseFilters(searchParams, lockedCategory));
   const [sheetDraft, setSheetDraft] = useState<Filters | null>(null);
@@ -336,7 +343,7 @@ export function CatalogView({
     router.replace(target, { scroll: false });
   }, [qs, pathname, router]);
 
-  const list = useMemo(() => applyFilters(filters), [filters]);
+  const list = useMemo(() => applyFilters(filters, products, categories), [filters, products, categories]);
   const actCount = activeCount(filters, lockedCategory);
   const reset = () => setFilters(emptyFilters(lockedCategory));
 
@@ -349,13 +356,13 @@ export function CatalogView({
   if (lockedCategory) {
     chips.push({
       key: "cat",
-      label: categoryById(lockedCategory).name,
+      label: categoryById(lockedCategory)?.name ?? "Категория",
       remove: () => router.replace("/catalog", { scroll: false }),
     });
   } else if (filters.category) {
     chips.push({
       key: "cat",
-      label: categoryById(filters.category).name,
+      label: categoryById(filters.category)?.name ?? "Категория",
       remove: () => setFilters({ ...filters, category: null }),
     });
   }
@@ -376,7 +383,7 @@ export function CatalogView({
   if (filters.min.trim() || filters.max.trim())
     chips.push({
       key: "price",
-      label: `${filters.min.trim() || PRICE_MIN}–${filters.max.trim() || PRICE_MAX} ₽`,
+      label: `${filters.min.trim() || priceMin}–${filters.max.trim() || priceMax} ₽`,
       remove: () => setFilters({ ...filters, min: "", max: "" }),
     });
   if (filters.inStock)
@@ -392,7 +399,7 @@ export function CatalogView({
       remove: () => setFilters({ ...filters, onlyNew: false }),
     });
 
-  const draftListLen = sheetDraft ? applyFilters(sheetDraft).length : 0;
+  const draftListLen = sheetDraft ? applyFilters(sheetDraft, products, categories).length : 0;
 
   return (
     <div>
@@ -474,6 +481,9 @@ export function CatalogView({
               onChange={setFilters}
               idPrefix="f-desk"
               showCategories={!lockedCategory}
+              categories={categories}
+              priceMin={priceMin}
+              priceMax={priceMax}
             />
           </div>
         </aside>
@@ -536,6 +546,9 @@ export function CatalogView({
                 onChange={setSheetDraft}
                 idPrefix="f-mob"
                 showCategories={!lockedCategory}
+                categories={categories}
+                priceMin={priceMin}
+                priceMax={priceMax}
               />
             </div>
             <div className="sticky bottom-0 border-t border-line bg-stone px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4">

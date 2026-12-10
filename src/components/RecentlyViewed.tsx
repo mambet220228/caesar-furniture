@@ -1,8 +1,7 @@
 "use client";
 
-import { useRecent } from "@/components/providers";
+import { useCatalog, useRecent } from "@/components/providers";
 import { ProductCard } from "@/components/ProductCard";
-import { productBySlug } from "@/lib/products";
 import { Clock } from "lucide-react";
 
 export function RecentlyViewed({
@@ -13,6 +12,7 @@ export function RecentlyViewed({
   title?: string;
 }) {
   const recent = useRecent();
+  const { productBySlug } = useCatalog();
   if (!recent.ready) return null;
 
   const items = recent.slugs

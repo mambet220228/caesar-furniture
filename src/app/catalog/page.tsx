@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { CatalogView } from "@/components/CatalogView";
+import { getCatalog } from "@/lib/catalog";
 
 export const metadata: Metadata = {
   title: "Каталог",
@@ -19,12 +20,14 @@ function CatalogFallback() {
   );
 }
 
-export default function CatalogPage() {
+export default async function CatalogPage() {
+  const { products } = await getCatalog();
+
   return (
     <div className="container-app pt-8 lg:pt-10">
       <Breadcrumbs items={[{ label: "Каталог" }]} />
       <Suspense fallback={<CatalogFallback />}>
-        <CatalogView description="Диваны, кресла, столы, свет и декор. 12 моделей с реальными габаритами, материалами и вариантами отделки." />
+        <CatalogView description={`Диваны, кресла, столы, свет и декор. ${products.length} моделей с реальными габаритами, материалами и вариантами отделки.`} />
       </Suspense>
     </div>
   );

@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { ArrowRight, Heart } from "lucide-react";
-import { useFavorites } from "@/components/providers";
+import { useCatalog, useFavorites } from "@/components/providers";
 import { ProductCard } from "@/components/ProductCard";
-import { productById } from "@/lib/products";
 
 export function FavoritesView() {
   const fav = useFavorites();
+  const { productById } = useCatalog();
 
   if (!fav.ready) {
     return (

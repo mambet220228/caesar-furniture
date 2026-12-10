@@ -3,11 +3,10 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowRight, Minus, Plus, ShieldCheck, ShoppingBag, Tag, Trash2, X } from "lucide-react";
-import { useCart, useToast } from "@/components/providers";
+import { useCart, useCatalog, useToast } from "@/components/providers";
 import {
   dimensionsLabel,
   priceForVariant,
-  productById,
   variantById,
   variantStock,
 } from "@/lib/products";
@@ -106,6 +105,7 @@ function PromoBlock() {
 export function CartView() {
   const cart = useCart();
   const toast = useToast();
+  const { productById } = useCatalog();
 
   if (!cart.ready) {
     return (

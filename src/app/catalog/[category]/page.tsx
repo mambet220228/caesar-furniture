@@ -3,11 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { CatalogView } from "@/components/CatalogView";
-import { CATEGORIES, categoryById, type CategoryId } from "@/lib/products";
-
-export function generateStaticParams() {
-  return CATEGORIES.map((c) => ({ category: c.id }));
-}
+import { getCatalog } from "@/lib/catalog";
 
 export async function generateMetadata({
   params,
@@ -15,7 +11,8 @@ export async function generateMetadata({
   params: Promise<{ category: string }>;
 }): Promise<Metadata> {
   const { category } = await params;
-  const cat = CATEGORIES.find((c) => c.id === category);
+  const { categories } = await getCatalog();
+  const cat = categories.find((c) => c.id === category);
   if (!cat) return { title: "Категория" };
   return { title: cat.name, description: cat.description };
 }
@@ -26,8 +23,9 @@ export default async function CategoryPage({
   params: Promise<{ category: string }>;
 }) {
   const { category } = await params;
-  if (!CATEGORIES.some((c) => c.id === category)) notFound();
-  const cat = categoryById(category as CategoryId);
+  const { categories } = await getCatalog();
+  const cat = categories.find((c) => c.id === category);
+  if (!cat) notFound();
 
   return (
     <div className="container-app pt-8 lg:pt-10">

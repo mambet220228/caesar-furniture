@@ -5,6 +5,7 @@ import { AppProviders } from "@/components/providers";
 import { Background } from "@/components/Background";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { getCatalog } from "@/lib/catalog";
 
 const siteUrl = process.env.SITE_URL ?? "http://127.0.0.1:3000";
 
@@ -34,20 +35,24 @@ export const viewport: Viewport = {
   themeColor: "#0B0B0D",
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export const dynamic = "force-dynamic";
+
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const catalog = await getCatalog();
+
   return (
     <html lang="ru">
       <body className="flex min-h-dvh flex-col antialiased">
         <a href="#main" className="skip-link">
           Перейти к содержимому
         </a>
-        <AppProviders>
+        <AppProviders catalog={catalog}>
           <Background />
           <Header />
           <main id="main" className="relative z-10 flex-1 pt-16 lg:pt-[4.5rem]">
             {children}
           </main>
-          <Footer />
+          <Footer categories={catalog.categories} />
         </AppProviders>
       </body>
     </html>

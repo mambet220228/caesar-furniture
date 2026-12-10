@@ -34,6 +34,10 @@ const databaseUrl =
     ? configuredUrl
     : defaultDatabaseUrl();
 
+export const databasePath = databaseUrl.startsWith("file:")
+  ? fileURLToPath(databaseUrl)
+  : null;
+
 if (databaseUrl.startsWith("file:")) {
   mkdirSync(path.dirname(fileURLToPath(databaseUrl)), { recursive: true });
 }
@@ -66,6 +70,7 @@ async function createTables() {
     CREATE TABLE IF NOT EXISTS categories (
       id TEXT PRIMARY KEY,
       name TEXT NOT NULL,
+      short TEXT NOT NULL DEFAULT '',
       slug TEXT NOT NULL UNIQUE,
       description TEXT NOT NULL DEFAULT '',
       image TEXT NOT NULL DEFAULT '',
@@ -86,6 +91,8 @@ async function createTables() {
       depth INTEGER NOT NULL,
       height INTEGER NOT NULL,
       tags TEXT NOT NULL DEFAULT '[]',
+      cutout_image TEXT NOT NULL DEFAULT '',
+      pairs TEXT NOT NULL DEFAULT '[]',
       is_new INTEGER NOT NULL DEFAULT 0,
       created_at TEXT NOT NULL,
       sort_order INTEGER NOT NULL DEFAULT 0
@@ -143,6 +150,7 @@ async function createTables() {
       services INTEGER NOT NULL DEFAULT 0,
       total INTEGER NOT NULL,
       status TEXT NOT NULL DEFAULT 'new',
+      stock_restored INTEGER NOT NULL DEFAULT 0,
       created_at INTEGER NOT NULL DEFAULT (strftime('%s','now') * 1000)
     );
     CREATE INDEX IF NOT EXISTS orders_user_idx ON orders(user_id);
@@ -160,10 +168,89 @@ async function createTables() {
     );
     CREATE INDEX IF NOT EXISTS order_items_order_idx ON order_items(order_id);
 
+    CREATE TABLE IF NOT EXISTS order_status_history (
+      id TEXT PRIMARY KEY,
+      order_id TEXT NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+      from_status TEXT,
+      to_status TEXT NOT NULL,
+      changed_by_user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+      changed_by_name TEXT NOT NULL DEFAULT 'Система',
+      comment TEXT NOT NULL DEFAULT '',
+      created_at INTEGER NOT NULL DEFAULT (strftime('%s','now') * 1000)
+    );
+    CREATE INDEX IF NOT EXISTS order_status_history_order_idx ON order_status_history(order_id);
+    CREATE INDEX IF NOT EXISTS order_status_history_created_idx ON order_status_history(created_at);
+
+    CREATE TABLE IF NOT EXISTS stock_movements (
+      id TEXT PRIMARY KEY,
+      product_id TEXT NOT NULL,
+      variant_id TEXT NOT NULL,
+      change INTEGER NOT NULL,
+      reason TEXT NOT NULL,
+      order_id TEXT REFERENCES orders(id) ON DELETE SET NULL,
+      comment TEXT NOT NULL DEFAULT '',
+      created_at INTEGER NOT NULL DEFAULT (strftime('%s','now') * 1000)
+    );
+    CREATE INDEX IF NOT EXISTS stock_movements_variant_idx ON stock_movements(variant_id);
+    CREATE INDEX IF NOT EXISTS stock_movements_created_idx ON stock_movements(created_at);
+
     CREATE TABLE IF NOT EXISTS subscribers (
       email TEXT PRIMARY KEY,
       created_at INTEGER NOT NULL DEFAULT (strftime('%s','now') * 1000)
     );
+  `);
+}
+
+/** Добавляет колонки в уже существующую локальную базу без потери данных. */
+async function ensureColumn(table: string, column: string, definition: string) {
+  const rows = await client.execute(`PRAGMA table_info(${table})`);
+  if (rows.rows.some((row) => row.name === column)) return false;
+  await client.execute(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+  return true;
+}
+
+async function migrateExistingDatabase() {
+  const addedCategoryShort = await ensureColumn("categories", "short", "TEXT NOT NULL DEFAULT ''");
+  const addedCutout = await ensureColumn("products", "cutout_image", "TEXT NOT NULL DEFAULT ''");
+  const addedPairs = await ensureColumn("products", "pairs", "TEXT NOT NULL DEFAULT '[]'");
+  const addedStockRestored = await ensureColumn("orders", "stock_restored", "INTEGER NOT NULL DEFAULT 0");
+
+  if (addedCategoryShort) {
+    for (const category of CATEGORIES) {
+      await client.execute({
+        sql: "UPDATE categories SET short = ? WHERE id = ? AND (short = '' OR short IS NULL)",
+        args: [category.short, category.id],
+      });
+    }
+  }
+
+  if (addedCutout || addedPairs) {
+    for (const product of PRODUCTS) {
+      await client.execute({
+        sql: `UPDATE products
+              SET cutout_image = CASE WHEN ? = 1 AND (cutout_image = '' OR cutout_image IS NULL) THEN ? ELSE cutout_image END,
+                  pairs = CASE WHEN ? = 1 AND (pairs = '[]' OR pairs IS NULL) THEN ? ELSE pairs END
+              WHERE id = ?`,
+        args: [
+          addedCutout ? 1 : 0,
+          product.cutoutImage,
+          addedPairs ? 1 : 0,
+          JSON.stringify(product.pairs ?? []),
+          product.id,
+        ],
+      });
+    }
+  }
+
+  if (addedStockRestored) {
+    await client.execute("UPDATE orders SET stock_restored = 1 WHERE status = 'cancelled'");
+  }
+
+  await client.execute(`
+    INSERT INTO order_status_history (id, order_id, from_status, to_status, changed_by_name, comment, created_at)
+    SELECT lower(hex(randomblob(16))), id, NULL, status, 'Система', 'Перенесено из предыдущей версии', created_at
+    FROM orders
+    WHERE NOT EXISTS (SELECT 1 FROM order_status_history h WHERE h.order_id = orders.id)
   `);
 }
 
@@ -174,6 +261,7 @@ async function seedCatalog() {
       CATEGORIES.map((category, index) => ({
         id: category.id,
         name: category.name,
+        short: category.short,
         slug: category.id,
         description: category.description,
         image: category.image,
@@ -199,6 +287,8 @@ async function seedCatalog() {
         depth: product.dimensions.depth,
         height: product.dimensions.height,
         tags: JSON.stringify(product.tags),
+        cutoutImage: product.cutoutImage,
+        pairs: JSON.stringify(product.pairs ?? []),
         isNew: product.isNew ?? false,
         createdAt: product.createdAt,
         sortOrder: product.order,
@@ -260,6 +350,7 @@ export function ensureDatabase(): Promise<void> {
   if (!ready) {
     ready = (async () => {
       await createTables();
+      await migrateExistingDatabase();
       await seedCatalog();
       await seedAdmin();
     })().catch((error) => {

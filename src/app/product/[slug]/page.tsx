@@ -6,19 +6,14 @@ import { ProductView } from "@/components/ProductView";
 import { ProductCard } from "@/components/ProductCard";
 import { RecentlyViewed } from "@/components/RecentlyViewed";
 import {
-  PRODUCTS,
-  categoryById,
-  inStock,
-  pairedProducts,
-  productBySlug,
-  relatedProducts,
-} from "@/lib/products";
+  getCatalog,
+  getProductBySlug,
+  pairedCatalogProducts,
+  relatedCatalogProducts,
+} from "@/lib/catalog";
+import { inStock, type Product } from "@/lib/products";
 import { formatKopecks } from "@/lib/money";
 import { FREE_SHIPPING_THRESHOLD } from "@/lib/pricing";
-
-export function generateStaticParams() {
-  return PRODUCTS.map((p) => ({ slug: p.slug }));
-}
 
 export async function generateMetadata({
   params,
@@ -26,7 +21,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const product = productBySlug(slug);
+  const product = await getProductBySlug(slug);
   if (!product) return { title: "Товар" };
   return {
     title: product.name,
@@ -40,7 +35,7 @@ export async function generateMetadata({
   };
 }
 
-function Row({ title, ids, items }: { title: string; ids?: string; items: typeof PRODUCTS }) {
+function Row({ title, ids, items }: { title: string; ids?: string; items: Product[] }) {
   if (items.length === 0) return null;
   return (
     <section className="mt-16" aria-label={title} id={ids}>
@@ -60,12 +55,13 @@ export default async function ProductPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const product = productBySlug(slug);
+  const { products, categories } = await getCatalog();
+  const product = products.find((item) => item.slug === slug);
   if (!product) notFound();
 
-  const category = categoryById(product.category);
-  const related = relatedProducts(product, 4);
-  const pairs = pairedProducts(product, 4);
+  const category = categories.find((item) => item.id === product.category) ?? categories[0];
+  const related = relatedCatalogProducts(product, products, 4);
+  const pairs = pairedCatalogProducts(product, products, 4);
   const siteUrl = process.env.SITE_URL ?? "http://localhost:3000";
 
   const jsonLd = {
