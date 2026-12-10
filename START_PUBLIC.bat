@@ -37,7 +37,9 @@ echo Send that link to anyone. Keep BOTH windows open.
 echo The link works while this computer and this window are running.
 echo.
 
-"%~dp0cloudflared.exe" tunnel --url http://127.0.0.1:3000 --protocol http2 --no-autoupdate
+rem Let cloudflared choose the best available transport (QUIC when UDP works,
+rem with HTTP/2 fallback). This avoids forcing flaky HTTP/2 paths on some networks.
+"%~dp0cloudflared.exe" tunnel --url http://127.0.0.1:3000 --no-autoupdate
 set "EXIT_CODE=%ERRORLEVEL%"
 
 echo.
