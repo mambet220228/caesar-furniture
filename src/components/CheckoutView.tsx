@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -26,6 +26,7 @@ import {
   type DeliveryMethod,
 } from "@/lib/pricing";
 import { formatKopecks } from "@/lib/money";
+import { getAnalyticsIdentity, trackAnalytics } from "@/lib/analytics-client";
 import { COMPANY } from "@/lib/company";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -96,6 +97,15 @@ export function CheckoutView() {
   const [banner, setBanner] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
+  const checkoutTracked = useRef(false);
+
+  useEffect(() => {
+    if (!cart.ready || cart.lines.length === 0 || checkoutTracked.current) return;
+    checkoutTracked.current = true;
+    trackAnalytics("checkout_start", {
+      details: { quantity: cart.lines.reduce((sum, line) => sum + line.qty, 0) },
+    });
+  }, [cart.ready, cart.lines]);
 
   if (!cart.ready) {
     return (
@@ -186,6 +196,7 @@ export function CheckoutView() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          ...getAnalyticsIdentity(),
           items: cart.lines,
           promo: cart.promo,
           delivery: {

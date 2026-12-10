@@ -23,7 +23,7 @@ export function Footer({ categories }: { categories: Category[] }) {
           </p>
           <p className="mt-4 inline-flex items-start gap-2 rounded-lg border border-gold/25 bg-gold/5 px-3 py-2 text-xs leading-relaxed text-gold-2/90">
             <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
-            Заказы сохраняются в базе магазина. Онлайн-оплата пока не подключена.
+            Заказы и действия на сайте сохраняются локально в SQLite для учебной аналитики. Внешние счётчики не используются; онлайн-оплата пока не подключена.
           </p>
         </div>
 

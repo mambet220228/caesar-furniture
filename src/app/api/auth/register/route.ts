@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { db, ensureDatabase } from "@/db";
-import { users } from "@/db/schema";
+import { analyticsEvents, users } from "@/db/schema";
 import { createSession, hashPassword } from "@/lib/auth";
 
 export const runtime = "nodejs";
@@ -19,6 +19,7 @@ export async function POST(req: Request) {
     const fullName = clean(body.fullName, 120);
     const phone = clean(body.phone, 24);
     const email = clean(body.email, 120).toLowerCase();
+    const analyticsVisitorId = clean(body.analyticsVisitorId, 64);
     const password = typeof body.password === "string" ? body.password : "";
     const phoneDigits = phone.replace(/\D/g, "");
 
@@ -45,6 +46,16 @@ export async function POST(req: Request) {
     const id = randomUUID();
     const passwordHash = await hashPassword(password);
     await db.insert(users).values({ id, fullName, phone, email, passwordHash });
+    if (/^[a-zA-Z0-9-]{16,64}$/.test(analyticsVisitorId)) {
+      try {
+        await db
+          .update(analyticsEvents)
+          .set({ userId: id })
+          .where(and(eq(analyticsEvents.visitorId, analyticsVisitorId), isNull(analyticsEvents.userId)));
+      } catch (error) {
+        console.error("analytics_registration_link", error);
+      }
+    }
     await createSession(id);
 
     return NextResponse.json({

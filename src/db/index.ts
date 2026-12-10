@@ -219,6 +219,26 @@ async function createTables() {
       email TEXT PRIMARY KEY,
       created_at INTEGER NOT NULL DEFAULT (strftime('%s','now') * 1000)
     );
+
+    CREATE TABLE IF NOT EXISTS analytics_events (
+      id TEXT PRIMARY KEY,
+      visitor_id TEXT NOT NULL,
+      session_id TEXT NOT NULL,
+      user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+      order_id TEXT REFERENCES orders(id) ON DELETE SET NULL,
+      event TEXT NOT NULL,
+      path TEXT NOT NULL DEFAULT '',
+      product_id TEXT,
+      product_name TEXT,
+      search_term TEXT,
+      details TEXT NOT NULL DEFAULT '{}',
+      duration_ms INTEGER NOT NULL DEFAULT 0,
+      created_at INTEGER NOT NULL DEFAULT (strftime('%s','now') * 1000)
+    );
+    CREATE INDEX IF NOT EXISTS analytics_visitor_idx ON analytics_events(visitor_id);
+    CREATE INDEX IF NOT EXISTS analytics_user_created_idx ON analytics_events(user_id, created_at);
+    CREATE INDEX IF NOT EXISTS analytics_event_created_idx ON analytics_events(event, created_at);
+    CREATE INDEX IF NOT EXISTS analytics_product_event_idx ON analytics_events(product_id, event);
   `);
 }
 

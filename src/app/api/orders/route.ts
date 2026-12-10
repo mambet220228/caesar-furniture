@@ -8,6 +8,7 @@ import {
   orders,
   orderStatusHistory,
   stockMovements,
+  analyticsEvents,
 } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 import { getCatalog } from "@/lib/catalog";
@@ -75,6 +76,8 @@ export async function POST(req: Request) {
     typeof body.payment === "string" && PAYMENTS[body.payment] ? body.payment : "receipt";
   const comment = clean(body.comment, 500);
   const promoRaw = clean(body.promo, 32);
+  const analyticsVisitorId = clean(body.visitorId, 64);
+  const analyticsSessionId = clean(body.sessionId, 64);
   const services: ServiceOptions = {
     lift: method === "courier" && rawServices.lift === true,
     assembly: rawServices.assembly === true,
@@ -171,10 +174,14 @@ export async function POST(req: Request) {
   });
 
   // ---------- Заказ, списание остатков и история — одна транзакция ----------
+  const orderId = randomUUID();
+  let orderUserId: string | null = null;
+  let orderIsAdmin = false;
   try {
     await ensureDatabase();
     const user = await getCurrentUser();
-    const orderId = randomUUID();
+    orderUserId = user?.id ?? null;
+    orderIsAdmin = user?.role === "admin";
 
     await db.transaction(async (tx) => {
       for (const line of lines) {
@@ -264,6 +271,30 @@ export async function POST(req: Request) {
       },
       { status: 503 }
     );
+  }
+
+  try {
+    if (!orderIsAdmin && /^[a-zA-Z0-9-]{16,64}$/.test(analyticsVisitorId) && /^[a-zA-Z0-9-]{16,64}$/.test(analyticsSessionId)) {
+      await db.insert(analyticsEvents).values({
+        id: randomUUID(),
+        visitorId: analyticsVisitorId,
+        sessionId: analyticsSessionId,
+        userId: orderUserId,
+        orderId,
+        event: "order_placed",
+        path: "/checkout",
+        productName: orderItems.map((item) => `${item.name} × ${item.qty}`).join(", ").slice(0, 500),
+        details: JSON.stringify({
+          orderNumber: number,
+          totalKopecks: totals.total,
+          itemCount: totals.itemCount,
+          items: orderItems,
+        }),
+        durationMs: 0,
+      });
+    }
+  } catch (error) {
+    console.error("analytics_order_event", error);
   }
 
   revalidatePath("/", "layout");

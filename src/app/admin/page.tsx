@@ -6,6 +6,7 @@ import {
   ClipboardList,
   CreditCard,
   DatabaseBackup,
+  BarChart3,
   Mail,
   MapPin,
   Package,
@@ -111,7 +112,7 @@ export default async function AdminPage({
         <PageHeader
           eyebrow="CAESAR ADMIN"
           title="Панель управления"
-          description="Заказы, контакты покупателей, условия доставки и подписчики — в одном месте."
+          description="Заказы, покупатели, каталог и аналитика поведения — в одной панели."
         />
         <div className="flex shrink-0 items-center gap-2">
           <Link href="/" className="btn btn-ghost !min-h-10 !px-4 !text-[0.62rem]">
@@ -125,6 +126,7 @@ export default async function AdminPage({
         {[
           { href: "/admin", label: "Заказы", icon: ClipboardList },
           { href: "/admin/products", label: "Товары и склад", icon: PackageSearch },
+          { href: "/admin/analytics", label: "Аналитика", icon: BarChart3 },
           { href: "/admin/settings", label: "Безопасность", icon: Settings },
           { href: "/api/admin/backup", label: "Скачать backup", icon: DatabaseBackup },
         ].map((item) => (

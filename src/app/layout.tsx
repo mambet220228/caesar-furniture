@@ -5,6 +5,7 @@ import { AppProviders } from "@/components/providers";
 import { Background } from "@/components/Background";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { AnalyticsTracker } from "@/components/AnalyticsTracker";
 import { getCatalog } from "@/lib/catalog";
 
 const siteUrl = process.env.SITE_URL ?? "http://127.0.0.1:3000";
@@ -49,6 +50,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <AppProviders catalog={catalog}>
           <Background />
           <Header />
+          <AnalyticsTracker />
           <main id="main" className="relative z-10 flex-1 pt-16 lg:pt-[4.5rem]">
             {children}
           </main>

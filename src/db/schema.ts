@@ -198,3 +198,29 @@ export const subscribers = sqliteTable("subscribers", {
   email: text("email").primaryKey(),
   createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
 });
+
+/** First-party interaction log, stored only in the shop's own SQLite database. */
+export const analyticsEvents = sqliteTable(
+  "analytics_events",
+  {
+    id: text("id").primaryKey(),
+    visitorId: text("visitor_id").notNull(),
+    sessionId: text("session_id").notNull(),
+    userId: text("user_id").references(() => users.id, { onDelete: "set null" }),
+    orderId: text("order_id").references(() => orders.id, { onDelete: "set null" }),
+    event: text("event").notNull(),
+    path: text("path").notNull().default(""),
+    productId: text("product_id"),
+    productName: text("product_name"),
+    searchTerm: text("search_term"),
+    details: text("details").notNull().default("{}"),
+    durationMs: integer("duration_ms").notNull().default(0),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
+  },
+  (table) => [
+    index("analytics_visitor_idx").on(table.visitorId),
+    index("analytics_user_created_idx").on(table.userId, table.createdAt),
+    index("analytics_event_created_idx").on(table.event, table.createdAt),
+    index("analytics_product_event_idx").on(table.productId, table.event),
+  ]
+);

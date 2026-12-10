@@ -28,6 +28,7 @@ import {
   type Totals,
 } from "@/lib/pricing";
 import { clamp } from "@/lib/money";
+import { trackAnalytics } from "@/lib/analytics-client";
 
 /* ------------------------------------------------------------------ */
 /*  Безопасная работа с хранилищем: переживает приватный режим,        */
@@ -305,6 +306,10 @@ function CartProvider({ children }: { children: ReactNode }) {
       const stock = variantStock(product, variantId);
       if (stock <= 0) return;
       const wanted = clamp(Math.floor(qty) || 1, 1, stock);
+      trackAnalytics("cart_add", {
+        productId: product.id,
+        details: { variantId, quantity: wanted },
+      });
       setState((s) => {
         const key = cartLineKey({ productId: product.id, variantId });
         const idx = s.lines.findIndex((l) => cartLineKey(l) === key);
@@ -321,6 +326,8 @@ function CartProvider({ children }: { children: ReactNode }) {
   );
 
   const setQty = useCallback((key: string, qty: number) => {
+    const [productId, variantId] = key.split("|");
+    trackAnalytics("cart_quantity", { productId, details: { variantId, quantity: qty } });
     setState((s) => ({
       ...s,
       lines: s.lines
@@ -335,6 +342,8 @@ function CartProvider({ children }: { children: ReactNode }) {
   }, [productById]);
 
   const removeLine = useCallback((key: string) => {
+    const [productId, variantId] = key.split("|");
+    trackAnalytics("cart_remove", { productId, details: { variantId } });
     setState((s) => ({ ...s, lines: s.lines.filter((l) => cartLineKey(l) !== key) }));
   }, []);
 
@@ -425,14 +434,14 @@ function FavProvider({ children }: { children: ReactNode }) {
   }, [ids, ready]);
 
   const toggle = useCallback((id: string): boolean => {
-    let added = false;
-    setIds((list) => {
-      if (list.includes(id)) return list.filter((x) => x !== id);
-      added = true;
-      return [...list, id];
-    });
+    const added = !ids.includes(id);
+    const product = productById(id);
+    if (product) trackAnalytics(added ? "favorite_add" : "favorite_remove", { productId: id });
+    setIds((list) =>
+      list.includes(id) ? list.filter((item) => item !== id) : [...list, id]
+    );
     return added;
-  }, []);
+  }, [ids, productById]);
 
   const value = useMemo<FavCtx>(
     () => ({

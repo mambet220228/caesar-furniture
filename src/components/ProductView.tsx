@@ -28,6 +28,7 @@ import {
   type Product,
 } from "@/lib/products";
 import { formatKopecks, plural } from "@/lib/money";
+import { trackAnalytics } from "@/lib/analytics-client";
 
 function Lightbox({
   product,
@@ -142,6 +143,7 @@ export function ProductView({
 
   useEffect(() => {
     recent.add(product.slug);
+    trackAnalytics("product_view", { productId: product.id });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [product.slug]);
 

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { ArrowRight, Eye, EyeOff, Loader2 } from "lucide-react";
+import { getAnalyticsIdentity, trackAnalytics } from "@/lib/analytics-client";
 
 type FieldErrors = Record<string, string>;
 
@@ -26,6 +27,7 @@ export function AuthForm({
     setErrors({});
     const form = new FormData(event.currentTarget);
     const payload = {
+      analyticsVisitorId: getAnalyticsIdentity().visitorId,
       fullName: String(form.get("fullName") ?? ""),
       phone: String(form.get("phone") ?? ""),
       email: String(form.get("email") ?? ""),
@@ -50,6 +52,9 @@ export function AuthForm({
         setErrors(next);
         return;
       }
+      trackAnalytics(isRegister ? "registration" : "login", {
+        path: isRegister ? "/register" : "/login",
+      });
       const destination = next ?? (data.user?.role === "admin" ? "/admin" : "/account");
       router.push(destination);
       router.refresh();

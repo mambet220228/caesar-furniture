@@ -15,6 +15,7 @@ import {
 } from "@/lib/products";
 import { useCatalog } from "@/components/providers";
 import { plural } from "@/lib/money";
+import { trackAnalytics } from "@/lib/analytics-client";
 
 export type SortId = "curated" | "new" | "price-asc" | "price-desc";
 
@@ -342,6 +343,35 @@ export function CatalogView({
     lastExternal.current = qs;
     router.replace(target, { scroll: false });
   }, [qs, pathname, router]);
+
+  useEffect(() => {
+    const term = filters.q.trim();
+    if (term.length < 2) return;
+    const timer = window.setTimeout(() => {
+      trackAnalytics("search", { path: pathname, searchTerm: term });
+    }, 800);
+    return () => window.clearTimeout(timer);
+  }, [filters.q, pathname]);
+
+  useEffect(() => {
+    const filterCount = activeCount(filters, lockedCategory);
+    if (filterCount === 0) return;
+    const timer = window.setTimeout(() => {
+      trackAnalytics("catalog_filter", {
+        path: pathname,
+        details: {
+          category: filters.category ?? lockedCategory ?? "",
+          sort: filters.sort,
+          filterCount,
+        },
+      });
+    }, 700);
+    return () => window.clearTimeout(timer);
+  }, [
+    filters,
+    lockedCategory,
+    pathname,
+  ]);
 
   const list = useMemo(() => applyFilters(filters, products, categories), [filters, products, categories]);
   const actCount = activeCount(filters, lockedCategory);
