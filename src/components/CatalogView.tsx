@@ -351,6 +351,7 @@ function CatalogSortDropdown({ value, onChange }: { value: SortId; onChange: (so
               key={sort.id}
               role="option"
               aria-selected={isSelected}
+              onMouseDown={(event) => event.preventDefault()}
               onMouseEnter={() => setActive(index)}
               onClick={() => { onChange(sort.id); setOpen(false); }}
               className={`cursor-pointer rounded-xl px-3 py-2.5 text-xs transition ${isSelected ? "bg-gold/15 font-semibold text-gold-2" : "text-bone/85"} ${isActive ? "bg-gold/20 text-gold-2" : "hover:bg-gold/10 hover:text-gold-2"}`}
