@@ -9,8 +9,10 @@ import { PROMOTIONS } from "@/lib/promotions";
 import { hashPassword } from "@/lib/password";
 import * as schema from "@/db/schema";
 
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL?.trim().toLowerCase() || "admin@caesar.ru";
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "CaesarAdmin2026!";
+const configuredAdminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+const configuredAdminPassword = process.env.ADMIN_PASSWORD;
+const ADMIN_EMAIL = configuredAdminEmail || "admin@caesar.ru";
+const ADMIN_PASSWORD = configuredAdminPassword || "CaesarAdmin2026!";
 
 function defaultDatabaseUrl() {
   if (process.platform === "win32") {
@@ -29,10 +31,25 @@ function defaultDatabaseUrl() {
 }
 
 const configuredUrl = process.env.DATABASE_URL?.trim();
-const databaseUrl =
-  configuredUrl && /^(file:|libsql:|https:)/.test(configuredUrl)
-    ? configuredUrl
-    : defaultDatabaseUrl();
+if (configuredUrl && !/^(file:|libsql:|https:)/.test(configuredUrl)) {
+  throw new Error("DATABASE_URL must start with file:, libsql:, or https:.");
+}
+const databaseUrl = configuredUrl || defaultDatabaseUrl();
+const databaseAuthToken =
+  process.env.TURSO_AUTH_TOKEN?.trim() || process.env.DATABASE_AUTH_TOKEN?.trim();
+
+function validateHostedConfiguration() {
+  if (process.env.VERCEL !== "1") return;
+  const missing = [
+    !configuredUrl || configuredUrl.startsWith("file:") ? "DATABASE_URL (remote libSQL URL)" : "",
+    !databaseAuthToken ? "TURSO_AUTH_TOKEN" : "",
+    !configuredAdminEmail ? "ADMIN_EMAIL" : "",
+    !configuredAdminPassword || configuredAdminPassword.length < 12 ? "ADMIN_PASSWORD (at least 12 characters)" : "",
+  ].filter(Boolean);
+  if (missing.length) {
+    throw new Error(`Missing or invalid Vercel environment variables: ${missing.join(", ")}.`);
+  }
+}
 
 export const databasePath = databaseUrl.startsWith("file:")
   ? fileURLToPath(databaseUrl)
@@ -42,7 +59,10 @@ if (databaseUrl.startsWith("file:")) {
   mkdirSync(path.dirname(fileURLToPath(databaseUrl)), { recursive: true });
 }
 
-export const client: Client = createClient({ url: databaseUrl });
+export const client: Client = createClient({
+  url: databaseUrl,
+  ...(databaseAuthToken ? { authToken: databaseAuthToken } : {}),
+});
 export const db = drizzle(client, { schema });
 
 let ready: Promise<void> | null = null;
@@ -349,6 +369,7 @@ async function seedAdmin() {
 export function ensureDatabase(): Promise<void> {
   if (!ready) {
     ready = (async () => {
+      validateHostedConfiguration();
       await createTables();
       await migrateExistingDatabase();
       await seedCatalog();

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { ensureDatabase } from "@/db";
+import { databasePath, ensureDatabase } from "@/db";
 import { getCurrentUser } from "@/lib/auth";
 import { downloadDatabaseBackup } from "@/lib/backup";
 
@@ -10,6 +10,12 @@ export async function GET() {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ ok: false }, { status: 401 });
   if (user.role !== "admin") return NextResponse.json({ ok: false }, { status: 403 });
+  if (!databasePath) {
+    return NextResponse.json(
+      { ok: false, message: "Создайте backup удалённой базы в панели провайдера libSQL." },
+      { status: 501 }
+    );
+  }
 
   try {
     await ensureDatabase();

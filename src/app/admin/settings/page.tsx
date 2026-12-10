@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft, DatabaseBackup, ShieldCheck } from "lucide-react";
+import { databasePath } from "@/db";
 import { getCurrentUser } from "@/lib/auth";
 import { PasswordForm } from "@/components/admin/PasswordForm";
 
@@ -16,6 +17,7 @@ export default async function AdminSettingsPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login?next=/admin/settings");
   if (user.role !== "admin") redirect("/account");
+  const localDatabase = Boolean(databasePath);
 
   return (
     <div className="container-app pt-8 lg:pt-10">
@@ -37,15 +39,26 @@ export default async function AdminSettingsPage() {
             <DatabaseBackup className="h-5 w-5" aria-hidden />
           </span>
           <div>
-            <h2 className="font-display text-xl font-bold text-bone">Резервная копия SQLite</h2>
-            <p className="mt-2 text-sm leading-relaxed text-mute">
-              Скачивает согласованную копию базы с заказами, пользователями, товарами и остатками.
-              Автоматические копии за сегодня также сохраняются рядом с базой при запуске.
-            </p>
-            <a href="/api/admin/backup" className="btn btn-gold mt-5">
-              <DatabaseBackup className="h-4 w-4" aria-hidden />
-              Скачать backup
-            </a>
+            <h2 className="font-display text-xl font-bold text-bone">
+              {localDatabase ? "Резервная копия SQLite" : "Удалённая база данных"}
+            </h2>
+            {localDatabase ? (
+              <>
+                <p className="mt-2 text-sm leading-relaxed text-mute">
+                  Скачивает согласованную копию базы с заказами, пользователями, товарами и остатками.
+                  Автоматические копии также сохраняются рядом с базой.
+                </p>
+                <a href="/api/admin/backup" className="btn btn-gold mt-5">
+                  <DatabaseBackup className="h-4 w-4" aria-hidden />
+                  Скачать backup
+                </a>
+              </>
+            ) : (
+              <p className="mt-2 text-sm leading-relaxed text-mute">
+                Сайт подключён к удалённой libSQL-базе. Резервные копии для неё нужно создавать и скачивать
+                через панель провайдера базы данных; локальный SQLite-backup здесь недоступен.
+              </p>
+            )}
           </div>
         </div>
       </section>
