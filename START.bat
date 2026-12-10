@@ -103,6 +103,13 @@ echo [4/4] Starting the production server...
 echo The browser will open automatically in a few seconds.
 echo Keep this window open while using the site.
 echo.
+echo Phone access on the same Wi-Fi:
+for /f "tokens=2 delims=:" %%a in ('ipconfig ^| findstr /C:"IPv4"') do (
+  for /f "tokens=1 delims= " %%b in ("%%a") do echo   http://%%b:%PORT%
+)
+echo Open one of these addresses on your phone.
+echo If it does not connect, allow Node.js through Windows Firewall for Private networks.
+echo.
 start "" /b cmd /c "timeout /t 5 /nobreak >nul & start http://127.0.0.1:%PORT%"
 cd /d "%APP_DIR%"
 "%NODE_EXE%" server.js

@@ -76,12 +76,12 @@ export function Intro() {
       <img
         src="/images/caesar-intro.jpg"
         alt=""
-        width={1024}
-        height={1280}
+        width={928}
+        height={1152}
         fetchPriority="high"
         decoding="async"
         draggable={false}
-        className={`absolute inset-0 h-full w-full object-cover object-center opacity-90 ${
+        className={`absolute inset-0 h-full w-full object-contain object-center opacity-95 ${
           animated ? "intro-caesar" : ""
         }`}
       />

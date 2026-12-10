@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Ruler, X } from "lucide-react";
 import { Dialog } from "@/components/ui/Dialog";
 import { dimensionsLabel, type Product } from "@/lib/products";
+import { HumanSilhouette } from "@/components/HumanSilhouette";
 
 const HEIGHTS = [165, 180, 190] as const;
 
@@ -24,6 +25,7 @@ export function SizeGuide({
   const doorHeight = 200 * scale;
   const humanX = 222;
   const humanPixelHeight = humanHeight * scale;
+  const humanScale = humanPixelHeight / 237;
   const furnitureX = 392;
   const furnitureWidth = product.dimensions.width * scale;
   const furnitureHeight = product.dimensions.height * scale;
@@ -110,19 +112,11 @@ export function SizeGuide({
             </text>
 
             {/* Фигура человека */}
-            <g stroke="#F4F1EA" strokeWidth="5" strokeLinecap="round" fill="none" opacity="0.9">
-              <circle
-                cx={humanX}
-                cy={baseline - humanPixelHeight + 15}
-                r="12"
-                fill="#F4F1EA"
-                stroke="none"
-              />
-              <line x1={humanX} y1={baseline - humanPixelHeight + 30} x2={humanX} y2={baseline - humanPixelHeight * 0.48} />
-              <line x1={humanX} y1={baseline - humanPixelHeight * 0.42} x2={humanX - 24} y2={baseline - humanPixelHeight * 0.2} />
-              <line x1={humanX} y1={baseline - humanPixelHeight * 0.42} x2={humanX + 24} y2={baseline - humanPixelHeight * 0.2} />
-              <line x1={humanX} y1={baseline - humanPixelHeight * 0.48} x2={humanX - 18} y2={baseline} />
-              <line x1={humanX} y1={baseline - humanPixelHeight * 0.48} x2={humanX + 18} y2={baseline} />
+            <g
+              transform={`translate(${humanX - 60 * humanScale} ${baseline - humanPixelHeight}) scale(${humanScale})`}
+              opacity="0.92"
+            >
+              <HumanSilhouette />
             </g>
             <text x={humanX} y={baseline + 24} textAnchor="middle" fill="#A6A19A" fontSize="12">
               {humanHeight} см

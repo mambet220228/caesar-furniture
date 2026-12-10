@@ -490,13 +490,13 @@ body {
 @keyframes caesar-in-kf {
   0% {
     opacity: 0;
-    transform: scale(1.06);
-    filter: brightness(0.4) blur(6px);
+    transform: scale(1.03);
+    filter: brightness(0.65);
   }
   100% {
     opacity: 1;
     transform: none;
-    filter: brightness(1) blur(0);
+    filter: brightness(1);
   }
 }
 

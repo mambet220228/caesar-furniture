@@ -8,20 +8,22 @@ export function Background() {
       <div
         className="absolute inset-0"
         style={{
-          background:
-            "radial-gradient(ellipse at 18% 12%, rgba(200,164,93,0.10), transparent 28%), radial-gradient(ellipse at 82% 68%, rgba(200,164,93,0.07), transparent 30%), linear-gradient(135deg, #101013 0%, #0b0b0d 45%, #111114 100%)",
+          backgroundImage: "url('/images/black-stone-gold.jpg')",
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          backgroundColor: "#0b0b0d",
         }}
       />
       <div
-        className="absolute -inset-[10%] rotate-180 opacity-40 mix-blend-screen"
+        className="absolute inset-0"
         style={{
           background:
-            "repeating-linear-gradient(118deg, transparent 0 78px, rgba(200,164,93,0.035) 79px 80px, transparent 81px 160px)",
+            "radial-gradient(ellipse at 18% 12%, rgba(200,164,93,0.08), transparent 30%), radial-gradient(ellipse at 82% 68%, rgba(200,164,93,0.05), transparent 32%), linear-gradient(135deg, rgba(11,11,13,0.28), rgba(11,11,13,0.48))",
         }}
       />
-      <div className="absolute inset-0 bg-[radial-gradient(120%_90%_at_50%_0%,rgba(11,11,13,0.35),rgba(11,11,13,0.82)_55%,rgba(11,11,13,0.94)_100%)]" />
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(11,11,13,0.55),rgba(11,11,13,0.15)_30%,rgba(11,11,13,0.75)_100%)]" />
-      <div className="absolute inset-x-0 top-0 h-[38vh] bg-[radial-gradient(60%_100%_at_50%_0%,rgba(200,164,93,0.07),transparent_70%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(120%_90%_at_50%_0%,rgba(11,11,13,0.18),rgba(11,11,13,0.58)_58%,rgba(11,11,13,0.78)_100%)]" />
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(11,11,13,0.42),rgba(11,11,13,0.08)_32%,rgba(11,11,13,0.52)_100%)]" />
+      <div className="absolute inset-x-0 top-0 h-[38vh] bg-[radial-gradient(60%_100%_at_50%_0%,rgba(200,164,93,0.06),transparent_70%)]" />
     </div>
   );
 }
