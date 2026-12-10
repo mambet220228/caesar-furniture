@@ -19,7 +19,7 @@ const LABELS: Record<string, string> = {
   login: "Вход", order_placed: "Оформил заказ",
 };
 function parseDetails(raw: string): Record<string, unknown> { try { return JSON.parse(raw) as Record<string, unknown>; } catch { return {}; } }
-function dateLabel(value: Date) { return new Date(value).toLocaleString("ru-RU", { dateStyle: "medium", timeStyle: "short" }); }
+function dateLabel(value: Date) { return `${new Date(value).toLocaleString("ru-RU", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Moscow" })} МСК`; }
 function timeLabel(ms: number) { const s = Math.round(ms / 1000); return s < 60 ? `${s} сек.` : `${Math.floor(s / 60)} мин ${s % 60} сек.`; }
 
 export default async function GuestActivityPage({ params }: { params: Promise<{ visitorId: string }> }) {

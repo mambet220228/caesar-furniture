@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { ChevronDown, Search, SlidersHorizontal, X } from "lucide-react";
 import { Dialog } from "@/components/ui/Dialog";
 import { ProductCard } from "@/components/ProductCard";
@@ -302,6 +302,66 @@ function FilterFields({
   );
 }
 
+function CatalogSortDropdown({ value, onChange }: { value: SortId; onChange: (sort: SortId) => void }) {
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(Math.max(0, SORTS.findIndex((sort) => sort.id === value)));
+  const selected = SORTS.find((sort) => sort.id === value) ?? SORTS[0];
+
+  const handleKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "Escape") {
+      setOpen(false);
+      return;
+    }
+    if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
+      event.preventDefault();
+      if (!open) setOpen(true);
+      setActive((current) => {
+        if (event.key === "Home") return 0;
+        if (event.key === "End") return SORTS.length - 1;
+        return (current + (event.key === "ArrowDown" ? 1 : SORTS.length - 1)) % SORTS.length;
+      });
+    } else if (open && (event.key === "Enter" || event.key === " ")) {
+      event.preventDefault();
+      onChange(SORTS[active].id);
+      setOpen(false);
+    }
+  };
+
+  return (
+    <div className="relative ml-auto" onKeyDown={handleKeyDown} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOpen(false); }}>
+      <span id="catalog-sort-label" className="sr-only">Сортировка</span>
+      <button
+        type="button"
+        aria-labelledby="catalog-sort-label"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls="catalog-sort-options"
+        onClick={() => { setActive(Math.max(0, SORTS.findIndex((sort) => sort.id === value))); setOpen((current) => !current); }}
+        className="flex h-11 min-w-48 items-center justify-between gap-3 rounded-full border border-line bg-lift pl-4 pr-3 text-left text-[0.82rem] font-medium text-bone transition hover:border-gold/50 focus-visible:border-gold"
+      >
+        <span>{selected.label}</span>
+        <ChevronDown className={`h-4 w-4 shrink-0 text-gold transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
+      </button>
+      {open ? (
+        <ul id="catalog-sort-options" role="listbox" aria-labelledby="catalog-sort-label" className="absolute right-0 z-30 mt-2 min-w-full overflow-hidden rounded-2xl border border-gold/25 bg-stone p-1.5 shadow-2xl shadow-black/40">
+          {SORTS.map((sort, index) => {
+            const isSelected = sort.id === value;
+            const isActive = index === active;
+            return <li
+              key={sort.id}
+              role="option"
+              aria-selected={isSelected}
+              onMouseEnter={() => setActive(index)}
+              onClick={() => { onChange(sort.id); setOpen(false); }}
+              className={`cursor-pointer rounded-xl px-3 py-2.5 text-xs transition ${isSelected ? "bg-gold/15 font-semibold text-gold-2" : "text-bone/85"} ${isActive ? "bg-gold/20 text-gold-2" : "hover:bg-gold/10 hover:text-gold-2"}`}
+            >{sort.label}{isSelected ? <span className="sr-only"> (выбрано)</span> : null}</li>;
+          })}
+        </ul>
+      ) : null}
+    </div>
+  );
+}
+
 export function CatalogView({
   lockedCategory = null,
   title = "Каталог",
@@ -462,24 +522,10 @@ export function CatalogView({
           ) : null}
         </button>
 
-        <div className="relative ml-auto">
-          <label htmlFor="catalog-sort" className="sr-only">
-            Сортировка
-          </label>
-          <select
-            id="catalog-sort"
-            value={filters.sort}
-            onChange={(e) => setFilters({ ...filters, sort: e.target.value as SortId })}
-            className="h-11 cursor-pointer appearance-none rounded-full border border-line bg-lift pl-4 pr-10 text-[0.82rem] font-medium text-bone transition hover:border-gold/50 focus:border-gold"
-          >
-            {SORTS.map((s) => (
-              <option key={s.id} value={s.id} className="bg-stone">
-                {s.label}
-              </option>
-            ))}
-          </select>
-          <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-mute" aria-hidden />
-        </div>
+        <CatalogSortDropdown
+          value={filters.sort}
+          onChange={(sort) => setFilters({ ...filters, sort })}
+        />
       </div>
 
       {chips.length > 0 ? (

@@ -75,6 +75,8 @@ async function createTables() {
       phone TEXT NOT NULL,
       email TEXT NOT NULL UNIQUE,
       password_hash TEXT NOT NULL,
+      city TEXT NOT NULL DEFAULT '',
+      address TEXT NOT NULL DEFAULT '',
       role TEXT NOT NULL DEFAULT 'customer',
       created_at INTEGER NOT NULL DEFAULT (strftime('%s','now') * 1000)
     );
@@ -239,6 +241,19 @@ async function createTables() {
     CREATE INDEX IF NOT EXISTS analytics_user_created_idx ON analytics_events(user_id, created_at);
     CREATE INDEX IF NOT EXISTS analytics_event_created_idx ON analytics_events(event, created_at);
     CREATE INDEX IF NOT EXISTS analytics_product_event_idx ON analytics_events(product_id, event);
+
+    CREATE TABLE IF NOT EXISTS user_profile_changes (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      changed_by_user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+      changed_by_name TEXT NOT NULL,
+      changed_by_role TEXT NOT NULL,
+      source TEXT NOT NULL,
+      changes TEXT NOT NULL,
+      created_at INTEGER NOT NULL DEFAULT (strftime('%s','now') * 1000)
+    );
+    CREATE INDEX IF NOT EXISTS profile_changes_user_created_idx ON user_profile_changes(user_id, created_at);
+    CREATE INDEX IF NOT EXISTS profile_changes_actor_idx ON user_profile_changes(changed_by_user_id, created_at);
   `);
 }
 
@@ -251,6 +266,8 @@ async function ensureColumn(table: string, column: string, definition: string) {
 }
 
 async function migrateExistingDatabase() {
+  await ensureColumn("users", "city", "TEXT NOT NULL DEFAULT ''");
+  await ensureColumn("users", "address", "TEXT NOT NULL DEFAULT ''");
   const addedCategoryShort = await ensureColumn("categories", "short", "TEXT NOT NULL DEFAULT ''");
   const addedCutout = await ensureColumn("products", "cutout_image", "TEXT NOT NULL DEFAULT ''");
   const addedPairs = await ensureColumn("products", "pairs", "TEXT NOT NULL DEFAULT '[]'");

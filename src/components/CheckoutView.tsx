@@ -88,11 +88,18 @@ function Field({
   );
 }
 
-export function CheckoutView() {
+export function CheckoutView({ profile }: { profile?: { fullName: string; phone: string; email: string; city: string; address: string } | null }) {
   const cart = useCart();
   const { productById } = useCatalog();
   const router = useRouter();
-  const [form, setForm] = useState<FormState>(INITIAL);
+  const [form, setForm] = useState<FormState>(() => ({
+    ...INITIAL,
+    name: profile?.fullName ?? "",
+    phone: profile?.phone ?? "",
+    email: profile?.email ?? "",
+    city: profile?.city ?? "",
+    address: profile?.address ?? "",
+  }));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [banner, setBanner] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);

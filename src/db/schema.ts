@@ -10,6 +10,8 @@ export const users = sqliteTable("users", {
   phone: text("phone").notNull(),
   email: text("email").notNull().unique(),
   passwordHash: text("password_hash").notNull(),
+  city: text("city").notNull().default(""),
+  address: text("address").notNull().default(""),
   role: text("role").notNull().default("customer"),
   createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
 });
@@ -222,5 +224,24 @@ export const analyticsEvents = sqliteTable(
     index("analytics_user_created_idx").on(table.userId, table.createdAt),
     index("analytics_event_created_idx").on(table.event, table.createdAt),
     index("analytics_product_event_idx").on(table.productId, table.event),
+  ]
+);
+
+/** Журналирует каждое изменение пользовательских контактов: старое/новое значение и автора. */
+export const userProfileChanges = sqliteTable(
+  "user_profile_changes",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    changedByUserId: text("changed_by_user_id").references(() => users.id, { onDelete: "set null" }),
+    changedByName: text("changed_by_name").notNull(),
+    changedByRole: text("changed_by_role").notNull(),
+    source: text("source").notNull(),
+    changes: text("changes").notNull(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
+  },
+  (table) => [
+    index("profile_changes_user_created_idx").on(table.userId, table.createdAt),
+    index("profile_changes_actor_idx").on(table.changedByUserId, table.createdAt),
   ]
 );

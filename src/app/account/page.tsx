@@ -2,13 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { desc, eq, inArray } from "drizzle-orm";
-import { ArrowRight, LayoutDashboard, Mail, Phone, UserRound } from "lucide-react";
+import { ArrowRight, LayoutDashboard, Mail, MapPin, Phone, UserRound } from "lucide-react";
 import { db, ensureDatabase } from "@/db";
-import { orderItems, orders, orderStatusHistory } from "@/db/schema";
+import { orderItems, orders, orderStatusHistory, userProfileChanges } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 import { LogoutButton } from "@/components/LogoutButton";
 import { formatKopecks } from "@/lib/money";
 import { orderStatusLabel } from "@/lib/order-status";
+import { ProfileEditor } from "@/components/ProfileEditor";
+import { ProfileChangeLog } from "@/components/ProfileChangeLog";
 
 export const metadata: Metadata = { title: "Личный кабинет" };
 export const dynamic = "force-dynamic";
@@ -37,12 +39,10 @@ export default async function AccountPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   await ensureDatabase();
-  const userOrders = await db
-    .select()
-    .from(orders)
-    .where(eq(orders.userId, user.id))
-    .orderBy(desc(orders.createdAt))
-    .limit(20);
+  const [userOrders, profileChanges] = await Promise.all([
+    db.select().from(orders).where(eq(orders.userId, user.id)).orderBy(desc(orders.createdAt)).limit(20),
+    db.select().from(userProfileChanges).where(eq(userProfileChanges.userId, user.id)).orderBy(desc(userProfileChanges.createdAt)).limit(20),
+  ]);
   const ids = userOrders.map((order) => order.id);
   const [historyRows, itemRows] = ids.length
     ? await Promise.all([
@@ -103,7 +103,20 @@ export default async function AccountPage() {
                 <dd className="break-all text-bone/90">{user.email}</dd>
               </div>
             </div>
+            <div className="flex gap-3">
+              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-gold" aria-hidden />
+              <div>
+                <dt className="text-xs text-mute">Город и адрес доставки</dt>
+                <dd className="text-bone/90">{[user.city, user.address].filter(Boolean).join(", ") || "Не указаны"}</dd>
+              </div>
+            </div>
           </dl>
+          <ProfileEditor
+            key={`${user.fullName}|${user.phone}|${user.email}|${user.city}|${user.address}`}
+            initial={{ fullName: user.fullName, phone: user.phone, email: user.email, city: user.city, address: user.address }}
+            endpoint="/api/account/profile"
+          />
+          <ProfileChangeLog changes={profileChanges} />
           {user.role === "admin" ? (
             <Link href="/admin" className="btn btn-gold mt-3 w-full !min-h-11 !text-[0.66rem]">
               <LayoutDashboard className="h-4 w-4" aria-hidden />
@@ -181,7 +194,7 @@ export default async function AccountPage() {
                                   <span className="font-semibold text-gold-2">{orderStatusLabel(event.toStatus)}</span>
                                 </p>
                                 <p className="text-xs text-mute">
-                                  {new Date(event.createdAt).toLocaleString("ru-RU")} · {event.changedByName}
+                                  {new Date(event.createdAt).toLocaleString("ru-RU", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Moscow" })} МСК · {event.changedByName}
                                 </p>
                                 {event.comment ? <p className="mt-0.5 text-xs text-bone/75">{event.comment}</p> : null}
                               </div>

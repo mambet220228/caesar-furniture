@@ -15,6 +15,8 @@ export interface PublicUser {
   fullName: string;
   phone: string;
   email: string;
+  city: string;
+  address: string;
   role: string;
   createdAt: Date;
 }
@@ -45,6 +47,8 @@ export async function getCurrentUser(): Promise<PublicUser | null> {
       fullName: users.fullName,
       phone: users.phone,
       email: users.email,
+      city: users.city,
+      address: users.address,
       role: users.role,
       createdAt: users.createdAt,
     })

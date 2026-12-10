@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { desc, eq } from "drizzle-orm";
-import { ArrowLeft, BarChart3, Eye, Heart, Search, ShoppingBag, Timer, UserRound, Users } from "lucide-react";
+import { ArrowLeft, ArrowRight, BarChart3, Eye, Heart, Search, ShoppingBag, Timer, UserRound, Users } from "lucide-react";
 import { client, db, ensureDatabase } from "@/db";
 import { analyticsEvents, orders, users } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 import { formatKopecks } from "@/lib/money";
 import { getCatalog } from "@/lib/catalog";
+import { pageLabel } from "@/lib/analytics-display";
 import { LogoutButton } from "@/components/LogoutButton";
 
 export const metadata: Metadata = { title: "Аналитика посетителей", robots: { index: false, follow: false } };
@@ -36,7 +37,7 @@ function parseDetails(raw: string) {
   try { return JSON.parse(raw) as Record<string, unknown>; } catch { return {}; }
 }
 function dateLabel(value: Date) {
-  return new Date(value).toLocaleString("ru-RU", { dateStyle: "medium", timeStyle: "short" });
+  return `${new Date(value).toLocaleString("ru-RU", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Moscow" })} МСК`;
 }
 function secondsLabel(ms: number) {
   const seconds = Math.round(ms / 1000);
@@ -49,14 +50,15 @@ export default async function AnalyticsPage() {
   if (admin.role !== "admin") redirect("/account");
   await ensureDatabase();
 
-  const [people, events, orderRows, catalog, clock] = await Promise.all([
+  const [people, events, orderRows, catalog, accountCounts, visitorCounts] = await Promise.all([
     db.select({ id: users.id, fullName: users.fullName, email: users.email, phone: users.phone, createdAt: users.createdAt })
-      .from(users).where(eq(users.role, "customer")).orderBy(desc(users.createdAt)).limit(500),
+      .from(users).where(eq(users.role, "customer")).orderBy(desc(users.createdAt)),
     db.select().from(analyticsEvents).orderBy(desc(analyticsEvents.createdAt)).limit(10000),
     db.select({ id: orders.id, userId: orders.userId, total: orders.total, status: orders.status, createdAt: orders.createdAt })
       .from(orders).orderBy(desc(orders.createdAt)).limit(5000),
     getCatalog(),
-    client.execute("SELECT CAST(strftime('%s','now') AS INTEGER) * 1000 AS now"),
+    client.execute("SELECT COUNT(*) AS total, SUM(CASE WHEN created_at >= CAST(strftime('%s','now') AS INTEGER) * 1000 - 30 * 24 * 60 * 60 * 1000 THEN 1 ELSE 0 END) AS recent FROM users WHERE role = 'customer'"),
+    client.execute("SELECT COUNT(DISTINCT visitor_id) AS visitors, COUNT(DISTINCT session_id) AS sessions FROM analytics_events WHERE created_at >= CAST(strftime('%s','now') AS INTEGER) * 1000 - 30 * 24 * 60 * 60 * 1000"),
   ]);
 
   const personById = new Map(people.map((person) => [person.id, person]));
@@ -77,11 +79,10 @@ export default async function AnalyticsPage() {
     ordersByUser.set(order.userId, list);
   }
 
-  const now = Number(clock.rows[0]?.now ?? 0);
-  const since = now - 30 * 24 * 60 * 60 * 1000;
-  const recent = events.filter((event) => event.createdAt.getTime() >= since);
-  const sessions30 = new Set(recent.map((event) => event.sessionId));
-  const uniqueVisitors30 = new Set(recent.map((event) => event.visitorId));
+  const sessions30 = Number(visitorCounts.rows[0]?.sessions ?? 0);
+  const uniqueVisitors30 = Number(visitorCounts.rows[0]?.visitors ?? 0);
+  const accountCount = Number(accountCounts.rows[0]?.total ?? 0);
+  const newAccounts30 = Number(accountCounts.rows[0]?.recent ?? 0);
   const pageViews = events.filter((event) => event.event === "page_view").length;
   const pageTimes = events.filter((event) => event.event === "page_time" && event.durationMs > 0);
   const averageTime = pageTimes.length ? pageTimes.reduce((sum, event) => sum + event.durationMs, 0) / pageTimes.length : 0;
@@ -133,7 +134,7 @@ export default async function AnalyticsPage() {
           <p className="eyebrow mb-2">CAESAR ADMIN · SQLITE</p>
           <h1 className="h-display text-3xl">Посетители и поведение</h1>
           <p className="mt-2 max-w-3xl text-sm leading-relaxed text-mute">
-            Учебная first-party аналитика: данные хранятся только в SQLite этой версии сайта. IP-адреса и отпечатки устройств не записываются; действия владельца в админке исключены.
+            Учебная first-party аналитика: данные хранятся только в SQLite этой версии сайта. IP-адреса и отпечатки устройств не записываются; действия владельца в админке исключены. Время показано по Москве (МСК).
           </p>
         </div>
         <LogoutButton />
@@ -147,17 +148,18 @@ export default async function AnalyticsPage() {
 
       <section className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-5" aria-label="Сводка">
         {[
-          { label: "Регистрации", value: people.length, icon: Users },
-          { label: "Посетители · 30 дней", value: uniqueVisitors30.size, icon: UserRound },
-          { label: "Сессии · 30 дней", value: sessions30.size, icon: BarChart3 },
-          { label: "Просмотры страниц", value: pageViews, icon: Eye },
-          { label: "Среднее время на странице", value: secondsLabel(averageTime), icon: Timer },
+          { label: "Аккаунты всего", value: accountCount, note: `${newAccounts30} регистраций за последние 30 дней`, icon: Users },
+          { label: "Браузеры · 30 дней", value: uniqueVisitors30, note: "Один браузер считается одним посетителем, даже если в нём несколько аккаунтов.", icon: UserRound },
+          { label: "Сессии · 30 дней", value: sessions30, note: "Отдельные визиты в браузере.", icon: BarChart3 },
+          { label: "Просмотры страниц", value: pageViews, note: "За весь период хранения событий.", icon: Eye },
+          { label: "Среднее время", value: secondsLabel(averageTime), note: "Активное время на странице.", icon: Timer },
         ].map((stat) => (
           <article key={stat.label} className="card p-5">
             <div className="flex items-center justify-between gap-3 text-xs font-semibold uppercase tracking-[0.12em] text-mute">
               {stat.label}<stat.icon className="h-4 w-4 text-gold" aria-hidden />
             </div>
             <p className="mt-3 font-display text-2xl font-bold text-bone">{stat.value}</p>
+            <p className="mt-1 text-[0.68rem] leading-relaxed text-mute">{stat.note}</p>
           </article>
         ))}
       </section>
@@ -176,10 +178,9 @@ export default async function AnalyticsPage() {
           <h2 className="flex items-center gap-2 font-display text-xl font-bold text-bone"><Timer className="h-5 w-5 text-gold" aria-hidden /> Где задерживаются</h2>
           {topPages.length ? <div className="mt-4 divide-y divide-line/70">
             {topPages.map(([path, stat]) => {
-              const slug = path.startsWith("/product/") ? path.slice("/product/".length) : "";
-              const title = (catalog.products.find((product) => product.slug === slug)?.name ?? path) || "/";
+              const title = pageLabel(path, catalog.categories, catalog.products);
               return <div key={path} className="flex items-center justify-between gap-4 py-3 text-sm">
-                <span className="min-w-0 truncate text-bone">{title}</span>
+                <span className="min-w-0 truncate text-bone" title={title}>{title}</span>
                 <span className="shrink-0 text-right text-xs text-mute">{stat.views} просмотров · в среднем {secondsLabel(stat.visitsTimed ? stat.time / stat.visitsTimed : 0)}</span>
               </div>;
             })}
@@ -203,16 +204,16 @@ export default async function AnalyticsPage() {
         <article className="card p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="flex items-center gap-2 font-display text-xl font-bold text-bone"><Users className="h-5 w-5 text-gold" aria-hidden /> Зарегистрированные</h2>
-            <span className="text-xs text-mute">{people.length} аккаунтов</span>
+            <span className="text-xs text-mute">Показано {people.length} из {accountCount} аккаунтов</span>
           </div>
           {people.length ? <div className="mt-4 space-y-2">
-            {people.slice(0, 100).map((person) => {
+            {people.map((person) => {
               const userOrders = ordersByUser.get(person.id) ?? [];
               const value = userOrders.filter((order) => order.status !== "cancelled").reduce((sum, order) => sum + order.total, 0);
-              return <Link key={person.id} href={`/admin/analytics/${person.id}`} className="flex flex-col justify-between gap-1 rounded-xl border border-line/70 bg-lift/35 p-3 transition hover:border-gold/40 sm:flex-row sm:items-center">
-                <span className="min-w-0"><span className="block truncate text-sm font-semibold text-bone">{person.fullName}</span><span className="block truncate text-xs text-mute">{person.email} · регистрация {dateLabel(person.createdAt)}{lastSeenByUser.has(person.id) ? ` · активность ${dateLabel(lastSeenByUser.get(person.id)!)}` : ""}</span></span>
-                <span className="shrink-0 text-xs text-gold-2">{eventsByUser.get(person.id)?.length ?? 0} событий · {userOrders.length} заказов · {formatKopecks(value)}</span>
-              </Link>;
+              return <article key={person.id} className="flex flex-col justify-between gap-3 rounded-xl border border-line/70 bg-lift/35 p-3 transition hover:border-gold/40 sm:flex-row sm:items-center">
+                <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold text-bone">{person.fullName}</p><p className="truncate text-xs text-mute">{person.email} · регистрация {dateLabel(person.createdAt)}{lastSeenByUser.has(person.id) ? ` · активность ${dateLabel(lastSeenByUser.get(person.id)!)}` : ""}</p><p className="mt-1 text-xs text-gold-2">{eventsByUser.get(person.id)?.length ?? 0} событий · {userOrders.length} заказов · сумма {formatKopecks(value)}</p></div>
+                <Link href={`/admin/analytics/${person.id}`} className="btn btn-ghost !min-h-10 shrink-0 !text-[0.6rem]">Отчёт по пользователю <ArrowRight className="h-3.5 w-3.5 text-gold" aria-hidden /></Link>
+              </article>;
             })}
           </div> : <p className="mt-4 text-sm text-mute">Пользователи появятся после регистрации.</p>}
         </article>
@@ -227,12 +228,12 @@ export default async function AnalyticsPage() {
           {recentEvents.map((event) => {
             const person = event.userId ? personById.get(event.userId) : null;
             const detail = parseDetails(event.details);
-            const subject = event.productName || (event.event === "search" ? `«${event.searchTerm}»` : event.path);
+            const subject = event.productName || (event.event === "search" ? `«${event.searchTerm}»` : pageLabel(event.path, catalog.categories, catalog.products));
             const href = person ? `/admin/analytics/${person.id}` : `/admin/analytics/visitor/${event.visitorId}`;
             return <article key={event.id} className="card flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-bone">{EVENT_LABELS[event.event] ?? event.event}{subject ? ` · ${subject}` : ""}</p>
-                <p className="mt-1 text-xs text-mute">{dateLabel(event.createdAt)} · {event.path}{event.durationMs ? ` · ${secondsLabel(event.durationMs)}` : ""}</p>
+                <p className="mt-1 text-xs text-mute">{dateLabel(event.createdAt)} · Страница: {pageLabel(event.path, catalog.categories, catalog.products)}{event.durationMs ? ` · ${secondsLabel(event.durationMs)}` : ""}</p>
                 {event.event === "order_placed" && typeof detail.totalKopecks === "number" ? <p className="mt-1 text-xs text-gold-2">Заказ {String(detail.orderNumber ?? "")} · {formatKopecks(detail.totalKopecks)}</p> : null}
                 {["cart_add", "cart_quantity"].includes(event.event) && typeof detail.quantity === "number" && typeof detail.unitPriceKopecks === "number" ? <p className="mt-1 text-xs text-gold-2">{detail.quantity} шт. · {formatKopecks(detail.unitPriceKopecks)} за шт. · {formatKopecks(detail.quantity * detail.unitPriceKopecks)}</p> : null}
               </div>
