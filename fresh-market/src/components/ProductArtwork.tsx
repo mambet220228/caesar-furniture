@@ -4,8 +4,10 @@ const productPhotos: Record<string, string> = {
   lemon: '/images/products/lemon.jpg', tomato: '/images/products/tomatoes.jpg', green: '/images/products/avocado.jpg',
   pear: '/images/products/pear.jpg', berry: '/images/products/strawberry.jpg', milk: '/images/products/milk.jpg',
   dairy: '/images/products/yogurt.jpg', butter: '/images/products/butter.jpg', cheese: '/images/products/cheese.jpg',
-  bread: '/images/products/sourdough.jpg', oil: '/images/products/olive-oil.jpg', honey: '/images/products/honey.jpg',
-  meat: '/images/products/chicken.jpg',
+  bread: '/images/products/sourdough.jpg', pastry: '/images/products/croissant.jpg', grain: '/images/products/granola.jpg',
+  oil: '/images/products/olive-oil.jpg', pasta: '/images/products/pasta.jpg', honey: '/images/products/honey.jpg',
+  drink: '/images/products/kombucha.jpg', juice: '/images/products/apple-juice.jpg', choco: '/images/products/dark-chocolate.jpg',
+  roll: '/images/products/cinnamon-roll.jpg', fish: '/images/products/salmon.jpg', meat: '/images/products/chicken.jpg',
 };
 
 const palettes: Record<string, { bg: string; accent: string; shade: string }> = {
