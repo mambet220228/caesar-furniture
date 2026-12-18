@@ -1,0 +1,7 @@
+import Image from 'next/image';
+
+export default function ProductArtwork({ emoji, color, className = '' }: { emoji: string; color: string; className?: string }) {
+ const bg: Record<string,string> = { lemon:'#f8e7a3', tomato:'#f4c9b7', green:'#d4e4ca', pear:'#e8e8b8', berry:'#efd0d8', milk:'#dce9e9', dairy:'#e9ddc6', butter:'#f4e2a2', cheese:'#f0d58d', bread:'#e8c9a3', pastry:'#edd9bf', grain:'#dfd3bc', oil:'#c7ddad', pasta:'#f2d7a7', honey:'#f0c775', drink:'#c5dce2', juice:'#f3d496', choco:'#ddc4ae', roll:'#e7c9a2', fish:'#cbdeda', meat:'#e5b9ac' };
+ const photo: Record<string,string> = { lemon:'/images/produce-editorial.jpg', tomato:'/images/produce-editorial.jpg', green:'/images/produce-editorial.jpg', pear:'/images/produce-editorial.jpg', berry:'/images/produce-editorial.jpg', bread:'/images/bakery-editorial.jpg', pastry:'/images/bakery-editorial.jpg', roll:'/images/bakery-editorial.jpg', grain:'/images/pantry-editorial.jpg', oil:'/images/pantry-editorial.jpg', pasta:'/images/pantry-editorial.jpg', honey:'/images/pantry-editorial.jpg', choco:'/images/pantry-editorial.jpg' };
+ return <div className={`product-art art-${color} ${photo[color]?'has-photo':''} ${className}`} style={{ background: bg[color] || '#e8eadb' }} aria-hidden="true">{photo[color]?<Image className="art-photo" src={photo[color]} alt="" fill sizes="(max-width: 760px) 48vw, 25vw"/>:<><span className="art-sun"/><span className="art-emoji">{emoji}</span><span className="art-shadow"/></>}</div>;
+}
