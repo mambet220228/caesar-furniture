@@ -6,20 +6,16 @@
 
 ## Запуск
 
-Требуется Node.js 20.9+ и npm. Из папки `fresh-market`:
+Требуется Node.js 20.9+ и npm. На Windows запусти `START-WINDOWS.bat`: при первом старте он создаст `.env` со случайным локальным паролем администратора и покажет логин/пароль в окне — сохрани их. Затем скрипт установит зависимости (для первого `npm install` нужен интернет) и запустит сайт. `.env` не передавай другим.
+
+Для ручного запуска или Linux/macOS скопируй `.env.example` в `.env`, задай собственные `ADMIN_EMAIL` и `ADMIN_PASSWORD`, затем выполни:
 
 ```bash
 npm install
-cp .env.example .env
-```
-
-В `.env` измени `ADMIN_EMAIL` и `ADMIN_PASSWORD` на свои локальные значения. Затем запусти:
-
-```bash
 npm run dev
 ```
 
-На Windows после Node.js, установки зависимостей и настройки `.env` можно запустить `START-WINDOWS.bat`. Первый `npm install` требует интернет. Сайт откроется на `http://localhost:3000`. Для production:
+Сайт откроется на `http://localhost:3000`. Для production:
 
 ```bash
 npm run lint

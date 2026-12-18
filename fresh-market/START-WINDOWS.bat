@@ -9,10 +9,14 @@ if errorlevel 1 (
   exit /b 1
 )
 if not exist ".env" (
-  echo First, copy .env.example to .env and set a private admin email and password.
-  echo Then run START-WINDOWS.bat again.
-  pause
-  exit /b 1
+  echo Creating a local admin account and private password...
+  node -e "const fs=require('node:fs');const crypto=require('node:crypto');const email='admin@localhost.test';const password=crypto.randomBytes(18).toString('base64url');fs.writeFileSync('.env','ADMIN_EMAIL='+email+'\r\nADMIN_PASSWORD='+password+'\r\n',{flag:'wx'});console.log('Admin email: '+email);console.log('Admin password (save this): '+password)"
+  if errorlevel 1 (
+    echo Could not create .env. Check that Node.js is available and the folder is writable.
+    pause
+    exit /b 1
+  )
+  echo Credentials are also saved locally in .env. Do not share that file.
 )
 if not exist "node_modules" (
   echo Installing dependencies. Internet connection is needed for the first setup.
@@ -23,6 +27,6 @@ if not exist "node_modules" (
     exit /b 1
   )
 )
-start "" cmd /c "timeout /t 3 /nobreak ^>nul ^& start http://127.0.0.1:3000"
+echo When Next.js reports Ready, open http://127.0.0.1:3000 in your browser.
 call npm run dev -- --hostname 0.0.0.0 --port 3000
 endlocal
