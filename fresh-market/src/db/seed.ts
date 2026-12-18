@@ -7,8 +7,8 @@ import { categories, products, users } from './schema';
 
 const now = Math.floor(Date.now() / 1000);
 const categoryRows = [
-  ['veg-fruit', 'Овощи и фрукты', '🍋'], ['dairy', 'Молочное', '🥛'], ['bakery', 'Хлеб и выпечка', '🥖'],
-  ['pantry', 'Бакалея', '🫒'], ['drinks', 'Напитки', '🍹'], ['treats', 'Сладкое', '🍫'], ['fish-meat', 'Мясо и рыба', '🐟'],
+  ['veg-fruit', 'Овощи и фрукты'], ['dairy', 'Молочное'], ['bakery', 'Хлеб и выпечка'],
+  ['pantry', 'Бакалея'], ['drinks', 'Напитки'], ['treats', 'Сладкое'], ['fish-meat', 'Мясо и рыба'],
 ] as const;
 const categoryId = (slug: string) => `cat-${slug}`;
 const productsSeed = [
@@ -36,16 +36,16 @@ const productsSeed = [
 ] as const;
 
 export function ensureSeed() {
-  for (const [slug, name, emoji] of categoryRows) {
+  for (const [slug, name] of categoryRows) {
     if (!db.select().from(categories).where(eq(categories.slug, slug)).get()) {
-      db.insert(categories).values({ id: categoryId(slug), slug, name, emoji, sortOrder: categoryRows.findIndex(x => x[0] === slug) }).run();
+      db.insert(categories).values({ id: categoryId(slug), slug, name, sortOrder: categoryRows.findIndex(x => x[0] === slug) }).run();
     }
   }
   for (const [slug, name, category, description, priceKopecks, unit, stockMilli, color, badge] of productsSeed) {
     if (!db.select().from(products).where(eq(products.slug, slug)).get()) {
       const compareAtKopecks = badge?.startsWith('−') ? priceKopecks : null;
       const currentPrice = badge === '−10%' ? Math.round(priceKopecks * 0.9) : badge === '−15%' ? Math.round(priceKopecks * 0.85) : priceKopecks;
-      db.insert(products).values({ id: `prd-${slug}`, slug, categoryId: categoryId(category), name, description, priceKopecks: currentPrice, compareAtKopecks, unit, stockMilli, color, emoji: ({ lemon:'🍋', tomato:'🍅', green:'🥑', pear:'🍐', berry:'🍓', milk:'🥛', dairy:'🥣', butter:'🧈', cheese:'🧀', bread:'🍞', pastry:'🥐', grain:'🥣', oil:'🫒', pasta:'🍝', honey:'🍯', drink:'🍹', juice:'🧃', choco:'🍫', roll:'🌀', fish:'🐟', meat:'🍗' } as Record<string,string>)[color] || '🥬', badge, isPromotion: compareAtKopecks !== null, createdAt: now, updatedAt: now }).run();
+      db.insert(products).values({ id: `prd-${slug}`, slug, categoryId: categoryId(category), name, description, priceKopecks: currentPrice, compareAtKopecks, unit, stockMilli, color, badge, isPromotion: compareAtKopecks !== null, createdAt: now, updatedAt: now }).run();
     }
   }
   const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();

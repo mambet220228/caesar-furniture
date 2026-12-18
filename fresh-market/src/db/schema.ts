@@ -2,13 +2,13 @@ import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 
 export const categories = sqliteTable('categories', {
   id: text('id').primaryKey(), slug: text('slug').notNull().unique(), name: text('name').notNull(),
-  emoji: text('emoji').notNull().default('🥬'), sortOrder: integer('sort_order').notNull().default(0),
+  emoji: text('emoji').notNull().default('leaf'), sortOrder: integer('sort_order').notNull().default(0),
 });
 export const products = sqliteTable('products', {
   id: text('id').primaryKey(), slug: text('slug').notNull().unique(), categoryId: text('category_id').notNull().references(() => categories.id),
   name: text('name').notNull(), description: text('description').notNull(), priceKopecks: integer('price_kopecks').notNull(), compareAtKopecks: integer('compare_at_kopecks'),
   unit: text('unit').notNull(), stockMilli: integer('stock_milli').notNull().default(0), color: text('color').notNull().default('mint'),
-  emoji: text('emoji').notNull().default('🥬'), badge: text('badge'), isActive: integer('is_active', { mode: 'boolean' }).notNull().default(true),
+  emoji: text('emoji').notNull().default('leaf'), badge: text('badge'), isActive: integer('is_active', { mode: 'boolean' }).notNull().default(true),
   isPromotion: integer('is_promotion', { mode: 'boolean' }).notNull().default(false), createdAt: integer('created_at').notNull(), updatedAt: integer('updated_at').notNull(),
 });
 export const users = sqliteTable('users', {

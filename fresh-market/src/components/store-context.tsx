@@ -14,7 +14,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => { if (ready) { localStorage.setItem('sosedi-cart', JSON.stringify(cart)); localStorage.setItem('sosedi-favorites', JSON.stringify(favorites)); } }, [cart, favorites, ready]);
   useEffect(() => { if (!toast) return; const timer = window.setTimeout(() => setToast(null), 3800); return () => window.clearTimeout(timer); }, [toast]);
   const add = useCallback((p: Product, qty = /кг|л/.test(p.unit) ? 100 : 1000) => {
-    setCart(old => { const found = old.find(x => x.productId === p.id); const step = /кг|л/.test(p.unit) ? 100 : 1000; const cap = Math.floor(p.stockMilli / step) * step; if (found) return old.map(x => x.productId === p.id ? { ...x, qtyMilli: Math.min(cap, x.qtyMilli + qty), stockMilli: p.stockMilli } : x); return [...old, { productId: p.id, slug: p.slug, name: p.name, unit: p.unit, priceKopecks: p.priceKopecks, qtyMilli: Math.min(qty, cap), emoji: p.emoji, color: p.color, stockMilli: p.stockMilli }]; });
+    setCart(old => { const found = old.find(x => x.productId === p.id); const step = /кг|л/.test(p.unit) ? 100 : 1000; const cap = Math.floor(p.stockMilli / step) * step; if (found) return old.map(x => x.productId === p.id ? { ...x, qtyMilli: Math.min(cap, x.qtyMilli + qty), stockMilli: p.stockMilli } : x); return [...old, { productId: p.id, slug: p.slug, name: p.name, unit: p.unit, priceKopecks: p.priceKopecks, qtyMilli: Math.min(qty, cap), color: p.color, stockMilli: p.stockMilli }]; });
     setToast({ id: Date.now(), productName: p.name });
   }, []);
   const setQty = useCallback((id: string, qty: number) => setCart(old => old.map(x => x.productId === id ? { ...x, qtyMilli: Math.max(100, Math.min(x.stockMilli, qty)) } : x)), []);

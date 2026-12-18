@@ -8,7 +8,7 @@ import { z } from 'zod';
 import { randomUUID } from 'node:crypto';
 export const runtime = 'nodejs';
 export async function GET() { ensureSeed(); return NextResponse.json({ products: db.select().from(products).where(eq(products.isActive, true)).orderBy(asc(products.name)).all(), categories: db.select().from(categories).orderBy(asc(categories.sortOrder)).all() }); }
-const productInput = z.object({ name: z.string().min(2).max(120), slug: z.string().min(2).max(140).regex(/^[a-z0-9-]+$/), categoryId: z.string(), description: z.string().max(700), priceKopecks: z.number().int().min(0), unit: z.string().min(1).max(30), stockMilli: z.number().int().min(0), emoji: z.string().max(8).default('🥬'), color: z.string().max(30).default('mint'), badge: z.string().max(30).nullable().optional() });
+const productInput = z.object({ name: z.string().min(2).max(120), slug: z.string().min(2).max(140).regex(/^[a-z0-9-]+$/), categoryId: z.string(), description: z.string().max(700), priceKopecks: z.number().int().min(0), unit: z.string().min(1).max(30), stockMilli: z.number().int().min(0), color: z.string().max(30).default('mint'), badge: z.string().max(30).nullable().optional() });
 export async function POST(request: Request) {
   const user = await getCurrentUser(); if (user?.role !== 'admin') return NextResponse.json({ error: 'Требуется вход администратора' }, { status: 403 });
   const parsed = productInput.safeParse(await request.json()); if (!parsed.success) return NextResponse.json({ error: 'Проверьте поля товара' }, { status: 400 });

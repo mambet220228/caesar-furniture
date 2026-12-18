@@ -11,8 +11,8 @@ const sqlite = new Database(dbPath);
 sqlite.pragma('journal_mode = WAL');
 sqlite.pragma('foreign_keys = ON');
 sqlite.exec(`
-CREATE TABLE IF NOT EXISTS categories (id TEXT PRIMARY KEY, slug TEXT NOT NULL UNIQUE, name TEXT NOT NULL, emoji TEXT NOT NULL DEFAULT '🥬', sort_order INTEGER NOT NULL DEFAULT 0);
-CREATE TABLE IF NOT EXISTS products (id TEXT PRIMARY KEY, slug TEXT NOT NULL UNIQUE, category_id TEXT NOT NULL REFERENCES categories(id), name TEXT NOT NULL, description TEXT NOT NULL, price_kopecks INTEGER NOT NULL CHECK(price_kopecks >= 0), compare_at_kopecks INTEGER, unit TEXT NOT NULL, stock_milli INTEGER NOT NULL DEFAULT 0 CHECK(stock_milli >= 0), color TEXT NOT NULL DEFAULT 'mint', emoji TEXT NOT NULL DEFAULT '🥬', badge TEXT, is_active INTEGER NOT NULL DEFAULT 1, is_promotion INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS categories (id TEXT PRIMARY KEY, slug TEXT NOT NULL UNIQUE, name TEXT NOT NULL, emoji TEXT NOT NULL DEFAULT 'leaf', sort_order INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS products (id TEXT PRIMARY KEY, slug TEXT NOT NULL UNIQUE, category_id TEXT NOT NULL REFERENCES categories(id), name TEXT NOT NULL, description TEXT NOT NULL, price_kopecks INTEGER NOT NULL CHECK(price_kopecks >= 0), compare_at_kopecks INTEGER, unit TEXT NOT NULL, stock_milli INTEGER NOT NULL DEFAULT 0 CHECK(stock_milli >= 0), color TEXT NOT NULL DEFAULT 'mint', emoji TEXT NOT NULL DEFAULT 'leaf', badge TEXT, is_active INTEGER NOT NULL DEFAULT 1, is_promotion INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS products_category_active_idx ON products(category_id, is_active);
 CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, email TEXT NOT NULL UNIQUE, name TEXT NOT NULL, password_hash TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'customer', created_at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY, token_hash TEXT NOT NULL UNIQUE, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, expires_at INTEGER NOT NULL);
